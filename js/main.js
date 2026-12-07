@@ -571,7 +571,7 @@ function buzzShape(p, g, beta, narrow) {
  * STOPS: where each scroll gesture comes to rest (pen position in u), so every scene is complete when it stops;
  * every loop and the end are stops too.
  */
-const STOPS = [3.35, 5.1, 7.2], STOPS_M = [2.85, 4.75, 6.4, 7.1]; // (phones see less behind the pen: they stop on each flourish) // + one stop per sentence on the line, computed: as soon as it is fully written
+const STOPS = [3.35, 5.1, 7.2], STOPS_M = [2.85, 4.75, 7.1]; // (phones see less behind the pen: they stop on each flourish) // + one stop per sentence on the line, computed: as soon as it is fully written
 
 /**
  * The story's line, as the points it passes through (x in u from where it starts, y 0–1 with 0.5 the middle), scene
@@ -618,6 +618,7 @@ const STORY = (b) => {
     [null, [[11.75, 0.675]]],
   ];
 };
+const MP = { th: 20, fs: 11, pad: 8 }; // phones: the basket's tags (height, DM Mono size, side padding)
 const STORY_END = [11.9, 0.675]; // where her bowl (BASKET_LINE) begins
 /* the basket's right side (her reference "basket"): the wall climbs on into one tall loop over its top, then a second
    loop below, and the line goes on sideways — in her drawing's units, like BASKET_LINE */
@@ -730,6 +731,14 @@ function initStory() {
     }
     // her composition (capabilities-brush.svg), at the same place and size as her bowl (BASKET_LINE) in the line
     const k = bk.kb, [h0x, h0y] = BASKET_LINE[0], ox = bk.A0.x - h0x * k, oy = bk.A0.y - h0y * k;
+    if (mob && bk.packM) {
+      const at = new Map(bk.packM.map((m) => [m.i, m]));
+      pills.forEach((q, i) => {
+        const m = at.get(i), el = q.el;
+        el.style.fontSize = `${MP.fs}px`; el.style.height = `${MP.th}px`; el.style.width = `${m ? m.wd.toFixed(1) : 0}px`; el.style.borderRadius = `${(MP.th * 0.19).toFixed(1)}px`;
+        Object.assign(q, m ? { rx: bk.A0.x + m.x, ry: bk.A0.y + m.y, ra: m.a } : { rx: null, ry: null, ra: 0 });
+      });
+    } else
     pills.forEach((q) => {
       const [x, y, ang, wd] = q.ref, el = q.el, ww = wd * k, hh = 48 * k;
       el.style.width = `${ww.toFixed(1)}px`; el.style.height = `${hh.toFixed(1)}px`; el.style.borderRadius = `${(9 * k).toFixed(1)}px`;
@@ -855,7 +864,39 @@ function initStory() {
     };
     // the basket's size: her drawing (2000 × 1015) scaled so the bowl and its rims fill the screen
     // (phones: the whole bowl on screen, both walls in from the edges: rim to rim is ~1120 of her units)
-    const kb = mob ? Math.min((H * 0.6) / 760, (W - 24 - w) / 1120) : Math.min((H - navB - 24 - w * 1.2 - H * 0.08) / (BK.bot - BK.top), (W * 0.95) / (BK.r - BK.l));
+    const kb = mob ? (W - 24 - w) / 1120 : Math.min((H - navB - 24 - w * 1.2 - H * 0.08) / (BK.bot - BK.top), (W * 0.95) / (BK.r - BK.l));
+    // phones: the bowl as deep as the tags need (kx = kb across, ky down), the tags packed bottom row first
+    const mobPack = (kx, ky) => {
+      const [h0x, h0y] = BASKET_LINE[0], apex = BASKET_LINE.findIndex(([x]) => x >= 703), cut = BASKET_LINE.findIndex(([x]) => x >= 1866);
+      const B = BASKET_LINE.slice(apex, cut + 1).map(([x, y]) => [(x - h0x) * kx, (y - h0y) * ky]);
+      const walls = (y) => { const xs = []; for (let i = 1; i < B.length; i++) { const [ax, ay] = B[i - 1], [bx, by] = B[i]; if ((ay - y) * (by - y) <= 0 && ay !== by) xs.push(ax + ((y - ay) / (by - ay)) * (bx - ax)); } return xs.length > 1 ? [Math.min(...xs), Math.max(...xs)] : null; };
+      const inset = w / 2 + 4, bottom = (947 - h0y) * ky - inset, topLim = (439 - h0y) * ky + MP.th * 0.6;
+      mctx.font = `400 ${MP.fs}px "DM Mono", ui-monospace, monospace`;
+      const rnd = (() => { let a = 0x2545f491; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
+      // each tag lands a little tilted (now and then a steep one); its room in the row is its tilted width
+      const left = BASKET.map(([, , , , col, t], i) => {
+        const wd = mctx.measureText(t.toLowerCase()).width + t.length * MP.fs * 0.04 + MP.pad * 2;
+        const a = (rnd() < 0.15 ? (rnd() < 0.5 ? -1 : 1) * (13 + rnd() * 9) : (rnd() - 0.5) * 16), ar = Math.abs(a) * Math.PI / 180;
+        return { i, col, t, wd, a, eff: wd * Math.cos(ar) + MP.th * Math.sin(ar) };
+      });
+      const last = left.pop(); last.a = -4; last.eff = last.wd; // the black one lies on top
+      const out = []; let y = bottom - MP.th / 2, row = 0;
+      const queue = left.concat([last]);
+      while (queue.length) {
+        const a = walls(y - MP.th / 2), b = walls(y + MP.th / 2);
+        if (!a || !b || y - MP.th / 2 < topLim) return null;
+        const L = Math.max(a[0], b[0]) + inset, R = Math.min(a[1], b[1]) - inset, room = R - L;
+        const pick = []; let used = 0;
+        for (let j = 0; j < queue.length; j++) { const q = queue[j], g = pick.length ? 2 : 0; if (used + g + q.eff <= room) { pick.push(q); used += g + q.eff; queue.splice(j, 1); j--; } }
+        if (!pick.length) return null;
+        let x = L + (room - used) * (0.25 + rnd() * 0.5);
+        pick.forEach((q) => { out.push({ i: q.i, x: x + q.eff / 2, y: y + (rnd() - 0.5) * MP.th * 0.2, a: q.a, wd: q.wd }); x += q.eff + 2; });
+        y -= MP.th * 0.98; row++;
+      }
+      return out;
+    };
+    let kyM = kb, packM = null;
+    if (mob) { const kyMax = Math.max(kb, (H - navB - 40) / (947 - 300)); for (let ky = kb; ky <= kyMax + 1e-6; ky += 0.02) { packM = mobPack(kb, ky); kyM = ky; if (packM) break; } if (!packM) { kyM = kyMax; packM = mobPack(kb, kyMax) || []; } }
     const lineFor = () => {
       // every place the line passes through, in order (then ONE smooth curve through them all)
       const D = [[start.x, start.y]], marks = [], s0 = Math.min(W, H);
@@ -865,19 +906,26 @@ function initStory() {
       // the basket: her bowl (every 6th point of BASKET_LINE, enough to follow it exactly), its tall loop and the
       // second loop, at the size her tags are laid out at (see layPills)
       const iA0 = D.length, A0 = { x: X(STORY_END[0]), y: Y(STORY_END[1]) }, [h0x, h0y] = BASKET_LINE[0];
-      const toW = ([x, y]) => [A0.x + (x - h0x) * kb, A0.y + (y - h0y) * kb];
+      const toW = ([x, y]) => [A0.x + (x - h0x) * kb, A0.y + (y - h0y) * (mob ? kyM : kb)];
       const cut = BASKET_LINE.findIndex(([x]) => x >= 1866);
+      // (phones: after the deeper bowl the two loops keep their own round shape, at a size that reads on the screen)
+      const kl = mob ? Math.min(0.62, (H - navB) * 0.7 / 640, W * 0.8 / 430) : kb, cW = toW(BASKET_LINE[cut]);
+      const toL = mob ? ([x, y]) => [cW[0] + (x - BASKET_LINE[cut][0]) * kl, cW[1] + (y - BASKET_LINE[cut][1]) * kl] : toW;
       for (let i = 0; i < cut; i += 6) D.push(toW(BASKET_LINE[i]));
       D.push(toW(BASKET_LINE[cut]));
       const iCut = D.length - 1;
-      put(BASKET_LOOPS[0].map(toW), 'loop');
-      put(BASKET_LOOPS[1].map(toW), 'loop');
+      put(BASKET_LOOPS[0].map(toL), 'loop');
+      put(BASKET_LOOPS[1].map(toL), 'loop');
       const iDone = D.length - 1;
-      BASKET_OUT.forEach((q) => D.push(toW(q)));
+      BASKET_OUT.forEach((q) => D.push(toL(q)));
+      // (phones: where the camera rests while the pen writes the two loops)
+      let lv = null;
+      if (mob) { const Q = D.slice(iCut, iDone + 1), xs = Q.map((q) => q[0]), ys = Q.map((q) => q[1]); lv = { x: (Math.min(...xs) + Math.max(...xs)) / 2 - W / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 - (navB + (H - navB) / 2) }; }
       const Ex = D[D.length - 1], Ep = D[D.length - 2];
       const bvX = A0.x + ((mob ? 1262 : (BK.l + BK.r) / 2) - h0x) * kb - W / 2; // the whole basket in view (phones: the bowl centred)
+      const kyv = mob ? kyM : kb;
       let bvY;
-      if (mob) bvY = A0.y + (626 - h0y) * kb - (navB + (H - navB) / 2); // (phones: the pile, top tag to bowl bottom = 305…947, centred below the nav)
+      if (mob) bvY = A0.y + ((356 + 947) / 2 - h0y) * kyv - (navB + (H - navB) / 2); // (phones: the bowl, right rim to bottom, centred below the nav)
       else {
         const tY = A0.y + (BK.top - h0y) * kb - w * 0.7, bY = A0.y + (BK.bot - h0y) * kb + w * 0.7;
         bvY = Math.max(tY - navB - Math.max(0, H - navB - (bY - tY)) * 0.4, bY - H + H * 0.08); // (never near the bottom edge)
@@ -952,10 +1000,11 @@ function initStory() {
       let bI = hEnd; for (let i = hEnd; i <= idx(iCut); i++) if (P[i].y > P[bI].y) bI = i; // the lowest point of the bowl
       // the basket is done when the line, after its two loops, has run off the right of the screen
       let done = idx(iDone); while (done < P.length - 1 && P[done].x < bvX + W + w * 1.5) done++;
+      if (mob) done = Math.min(P.length - 1, idx(iCut) + 8); // (phones: the basket's stop is the full bowl; the loops are written on the way on, in view)
       let cDone = idx(iLog); while (cDone < P.length - 1 && P[cDone].y < c2.y + w) cDone++;
       const wall = idx(iCut);
       const bv = { x: bvX, y: bvY };
-      return { pts: P, lp, hot, hEnd, basket: { l: hEnd, b: bI, r: done, done, wall, A0, kb, v: bv, vc: bv.x + W / 2 }, c1, c2, cDone };
+      return { pts: P, lp, hot, hEnd, basket: { l: hEnd, b: bI, r: done, done, wall, A0, kb, kyM, packM, v: bv, vc: bv.x + W / 2 }, c1, c2, cDone, lv, lDone: idx(iDone) };
     };
     let built = lineFor();
     // keep the story's line below the caption place: if any part rises into it, lower the story (start stays put)
@@ -1046,7 +1095,7 @@ function initStory() {
     stops = list.filter((v, i) => !i || v - list[i - 1] > H * 0.06);
     marks = { lastLoop: -1e9, end: top + D + travel, basket: top + D + cost[bk.done] };
     // the camera: sideways with the pen through the story; from the last loop on it rests on each screen in turn
-    camKeys = [{ L: pts[loops[2].stopAt].len, v: null }, { L: pts[bk.done].len, v: bk.v }, { L: pts[built.cDone].len, v: built.c1 },
+    camKeys = [{ L: pts[loops[2].stopAt].len, v: null }, { L: pts[bk.done].len, v: bk.v }, ...(built.lv ? [{ L: pts[built.lDone].len, v: built.lv, follow: true }] : []), { L: pts[built.cDone].len, v: built.c1 },
       { L: pts[pts.length - 1].len, v: { x: built.c2.x, y: built.c2.y + layout.hE - H } }];
 
     // captions slide with the line, like a horizontally sticky title: each one comes in from the right as the
@@ -1140,6 +1189,11 @@ function initStory() {
     if (!k0 || L <= k0.L) return { x: camFor(indexAt(pts, L)), y: 0 };
     let k = 1; while (k < camKeys.length - 1 && L > camKeys[k].L) k++;
     const A = camKeys[k - 1], B = camKeys[k], f = smoother(clamp((L - A.L) / ((B.L - A.L) * 0.62), 0, 1));
+    if (A.follow) {
+      // (phones, after the loops: the camera keeps the pen in the middle of the screen, then settles on the logos)
+      const p = pts[Math.floor(indexAt(pts, L))], g = smoother(clamp((L - A.L) / (B.L - A.L), 0, 1)) ** 2;
+      return { x: lerp(p.x - W / 2, B.v.x, g), y: lerp(p.y - H / 2, B.v.y, g) };
+    }
     const a = A.v || { x: camFor(indexAt(pts, A.L)), y: 0 };
     return { x: lerp(a.x, B.v.x, f), y: lerp(a.y, B.v.y, f) };
   };
