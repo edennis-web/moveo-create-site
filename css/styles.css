@@ -146,17 +146,17 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
 /* the captions: two lines, one size: the start light, the end bold (Unbounded only) */
 .say .l1, .say .l2 { display: block; white-space: nowrap; }
 .say .l1, .say .l2 { font-weight: 300; }
-.say .l2 em { font-style: normal; font-weight: 700; letter-spacing: -0.045em; } /* the emphasis: Unbounded 700, as everywhere */
+.say .l2 em { display: inline-block; font-style: normal; font-weight: 700; letter-spacing: -0.045em; transform: skewX(-10deg); transform-origin: 0 100%; } /* the bold words, slanted */
 /* the small captions (mono) */
 .say--small { font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .04em; text-transform: lowercase; }
-.say--cue { opacity: 0; }
-.say--cue.is-in { opacity: .55; }
+.say--cue { opacity: 0; cursor: pointer; padding: 10px 14px; margin: -10px -14px; } /* a button: it starts the scroll */
+.say--cue.is-in { opacity: .55; pointer-events: auto; }
+.say--cue.is-in:hover { opacity: 1; }
 .say--logo { max-width: none; transform: none; opacity: 1; font-weight: inherit; letter-spacing: 0; line-height: 1; }
 
 /* words written ON the line (static) and beside each loop — DM Mono, as on the line site */
 .ontrack, .ride {
   font-family: var(--mono); font-weight: 400; letter-spacing: 0.04em; text-transform: lowercase;
-  dominant-baseline: central;
 }
 .ontrack { opacity: 0; transition: opacity .6s var(--ease); }
 .ontrack.is-on { opacity: 1; }
@@ -164,7 +164,7 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
 .ride.is-on { opacity: 1; }
 
 /* the capabilities, written along the line on the diagonal screens (they slide slowly along it) */
-.capline { font-family: var(--mono); font-weight: 400; letter-spacing: 0.04em; text-transform: lowercase; dominant-baseline: central; opacity: 0; transition: opacity .9s var(--ease); }
+.capline { font-family: var(--mono); font-weight: 400; letter-spacing: 0.04em; text-transform: lowercase; opacity: 0; transition: opacity .9s var(--ease); }
 .capline.is-on { opacity: 1; }
 .capline--buzz { font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; text-transform: none; }
 
@@ -293,6 +293,16 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
 @media (max-width: 999px) {
   .scene__inner, .end .scene__inner, .clients .scene__inner { grid-template-columns: minmax(0, 1fr); row-gap: clamp(26px, 4.5vh, 44px); align-content: center; }
   .scene__side { order: -1; }
+}
+
+/* short phone screens (an iPhone with Safari's bars): the whole contact, title to footer, fits one screen */
+@media (max-width: 760px) and (max-height: 780px) {
+  .scene__inner, .end .scene__inner { padding-top: 82px; padding-bottom: 8px; row-gap: 16px; }
+  .field input, .field textarea { padding: 16px 0 4px; }
+  .field label { top: 17px; }
+  .end__box { padding: 14px 20px 18px; }
+  .send { margin-top: 10px; }
+  .footer { padding-top: 10px; padding-bottom: 12px; }
 }
 
 @keyframes marquee { to { transform: translateX(-50%); } }

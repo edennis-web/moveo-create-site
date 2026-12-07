@@ -695,6 +695,7 @@ function initStory() {
     const text = document.createElementNS(NS, 'text');
     text.setAttribute('class', cls);
     text.setAttribute('clip-path', 'url(#story-clip)');
+    text.setAttribute('dy', '0.35em'); // centred on the line in every browser (= Chrome's "central" for DM Mono)
     const tp = document.createElementNS(NS, 'textPath');
     tp.setAttribute('href', `#${path.id}`);
     text.append(tp);
@@ -733,9 +734,11 @@ function initStory() {
       const [x, y, ang, wd] = q.ref, el = q.el, ww = wd * k, hh = 48 * k;
       el.style.width = `${ww.toFixed(1)}px`; el.style.height = `${hh.toFixed(1)}px`; el.style.borderRadius = `${(9 * k).toFixed(1)}px`;
       // her type size, unless the word is wider than its tag in our font: then just small enough to fit
-      let f = 19 * k * 1.02; el.style.fontSize = `${f.toFixed(2)}px`; el.style.width = 'auto';
+      // (phones: the tags are small, so the word fills more of its tag: up to 35% larger, still fitting it)
+      let f = 19 * k * 1.02 * (mob ? 1.35 : 1); el.style.fontSize = `${f.toFixed(2)}px`; el.style.width = 'auto';
       const tw = el.offsetWidth; el.style.width = `${ww.toFixed(1)}px`;
-      if (tw > ww - hh * 0.55) { f *= (ww - hh * 0.55) / tw; el.style.fontSize = `${f.toFixed(2)}px`; }
+      const room = ww - hh * (mob ? 0.35 : 0.55);
+      if (tw > room) { f *= room / tw; el.style.fontSize = `${f.toFixed(2)}px`; }
       Object.assign(q, { rx: ox + x * k, ry: oy + y * k, ra: ang });
     });
     // they fall in from the bottom up; the black one last, on top
@@ -851,8 +854,8 @@ function initStory() {
       hC: Math.max(H, scrCl.offsetHeight), hE: Math.max(H, scrEnd.offsetHeight),
     };
     // the basket's size: her drawing (2000 × 1015) scaled so the bowl and its rims fill the screen
-    // (phones: the tags as big as the screen's width allows — the bowl's walls may run off its sides)
-    const kb = mob ? Math.min((H * 0.6) / 760, (W - 12) / 940) : Math.min((H - navB - 24 - w * 1.2 - H * 0.08) / (BK.bot - BK.top), (W * 0.95) / (BK.r - BK.l));
+    // (phones: the whole bowl on screen, both walls in from the edges: rim to rim is ~1120 of her units)
+    const kb = mob ? Math.min((H * 0.6) / 760, (W - 24 - w) / 1120) : Math.min((H - navB - 24 - w * 1.2 - H * 0.08) / (BK.bot - BK.top), (W * 0.95) / (BK.r - BK.l));
     const lineFor = () => {
       // every place the line passes through, in order (then ONE smooth curve through them all)
       const D = [[start.x, start.y]], marks = [], s0 = Math.min(W, H);
@@ -872,9 +875,9 @@ function initStory() {
       const iDone = D.length - 1;
       BASKET_OUT.forEach((q) => D.push(toW(q)));
       const Ex = D[D.length - 1], Ep = D[D.length - 2];
-      const bvX = A0.x + ((mob ? 1290 : (BK.l + BK.r) / 2) - h0x) * kb - W / 2; // the whole basket in view (phones: the tags)
+      const bvX = A0.x + ((mob ? 1262 : (BK.l + BK.r) / 2) - h0x) * kb - W / 2; // the whole basket in view (phones: the bowl centred)
       let bvY;
-      if (mob) bvY = A0.y + (BK.bot - h0y) * kb - H * 0.62; // (phones: the basket in the middle of the screen)
+      if (mob) bvY = A0.y + (626 - h0y) * kb - (navB + (H - navB) / 2); // (phones: the pile, top tag to bowl bottom = 305…947, centred below the nav)
       else {
         const tY = A0.y + (BK.top - h0y) * kb - w * 0.7, bY = A0.y + (BK.bot - h0y) * kb + w * 0.7;
         bvY = Math.max(tY - navB - Math.max(0, H - navB - (bY - tY)) * 0.4, bY - H + H * 0.08); // (never near the bottom edge)
@@ -1298,7 +1301,7 @@ function initSceneLayout() {
       const cw = sd.clientWidth;
       $$('.scene__title .ln > span', sd).forEach((sp) => { const wd = sp.getBoundingClientRect().width; if (wd > 0) k = Math.min(k, (100 * cw) / (wd * 1.04)); });
     });
-    const cap = clamp(Math.min(innerWidth * (innerWidth < 760 ? 0.13 : 0.06), innerHeight * 0.1), 36, 104);
+    const cap = clamp(Math.min(innerWidth * (innerWidth < 760 ? 0.13 : 0.06), innerHeight * (innerWidth < 760 ? 0.072 : 0.1)), 36, 104); // (phones: short screens get a slightly smaller title, so the contact fits)
     root.style.setProperty('--h2', `${Math.floor(Math.min(cap, k)).toFixed(0)}px`);
   };
   fit();
@@ -1494,6 +1497,13 @@ function initScroll(story) {
       e.preventDefault();
       stepTo(down);
     });
+  }
+  // "scroll →" at the start is a button too: it takes the first step
+  const cueEl = $('.say--cue');
+  if (cueEl) {
+    cueEl.setAttribute('role', 'button'); cueEl.tabIndex = 0;
+    on(cueEl, 'click', () => stepTo(true));
+    on(cueEl, 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); stepTo(true); } });
   }
   // "let's create" glides to the very bottom; the logo in the nav glides back to the top
   // "let's create": no ride down the whole path — the screen fades to the wall, jumps to contact, fades back in
