@@ -876,7 +876,8 @@ function initStory() {
       // each tag lands a little tilted (now and then a steep one); its room in the row is its tilted width
       const left = BASKET.map(([, , , , col, t], i) => {
         const wd = mctx.measureText(t.toLowerCase()).width + t.length * MP.fs * 0.04 + MP.pad * 2;
-        const a = (rnd() < 0.15 ? (rnd() < 0.5 ? -1 : 1) * (13 + rnd() * 9) : (rnd() - 0.5) * 16), ar = Math.abs(a) * Math.PI / 180;
+        // (the tilt is kept small enough that a tag only just reaches into the rows beside it: no word is ever covered)
+        const am = Math.min(15, (Math.asin(Math.min(1, (MP.th * 0.42) / wd)) * 180) / Math.PI), a = (rnd() < 0.5 ? -1 : 1) * am * (0.35 + rnd() * 0.65), ar = Math.abs(a) * Math.PI / 180;
         return { i, col, t, wd, a, eff: wd * Math.cos(ar) + MP.th * Math.sin(ar) };
       });
       const last = left.pop(); last.a = -4; last.eff = last.wd; // the black one lies on top
@@ -887,11 +888,11 @@ function initStory() {
         if (!a || !b || y - MP.th / 2 < topLim) return null;
         const L = Math.max(a[0], b[0]) + inset, R = Math.min(a[1], b[1]) - inset, room = R - L;
         const pick = []; let used = 0;
-        for (let j = 0; j < queue.length; j++) { const q = queue[j], g = pick.length ? 2 : 0; if (used + g + q.eff <= room) { pick.push(q); used += g + q.eff; queue.splice(j, 1); j--; } }
+        for (let j = 0; j < queue.length; j++) { const q = queue[j], g = pick.length ? 4 : 0; if (used + g + q.eff <= room) { pick.push(q); used += g + q.eff; queue.splice(j, 1); j--; } }
         if (!pick.length) return null;
         let x = L + (room - used) * (0.25 + rnd() * 0.5);
-        pick.forEach((q) => { out.push({ i: q.i, x: x + q.eff / 2, y: y + (rnd() - 0.5) * MP.th * 0.2, a: q.a, wd: q.wd }); x += q.eff + 2; });
-        y -= MP.th * 0.98; row++;
+        pick.forEach((q) => { out.push({ i: q.i, x: x + q.eff / 2, y: y + (rnd() - 0.5) * MP.th * 0.1, a: q.a, wd: q.wd }); x += q.eff + 4; });
+        y -= MP.th * 1.06; row++;
       }
       return out;
     };
