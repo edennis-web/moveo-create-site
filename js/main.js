@@ -609,38 +609,33 @@ const STORY = (b) => {
   ];
 };
 /**
- * "We make it all flow.": the three loops as ONE tangled gesture on one screen (the thinking hangs, the craft swings
- * up through it, the doing hangs again), each crossing the one before it. In px of a reference screen, then fitted to
- * the real one. e = the height the line comes in at. 'hot' ends where its word begins, on the line itself;
+ * "We make it all flow.": the three loops as ONE ribbon on one screen, after her FUN reference: in low from the left,
+ * up into a round leaning loop, a long diagonal over a high arch, down into a loop that hangs, level across, and a
+ * last smaller loop up and out. In px of a reference screen, then fitted to the real one. e = the height the line
+ * comes in at (it goes on from the story's line exactly). 'hot' ends where its word begins, on the line itself;
  * 'next' is where the line turns into the next colour.
  */
 const FLOW_X = 7.2; // where this screen's left edge is (x in u)
-const FLOW = (e, tall) => {
-  // part of a leaning ellipse from angle a to b (0 right, 90 down: rising = clockwise), its centre sliding on by
-  // (dx, dy), so the stroke crosses itself openly, like a hand's
-  const arc = (cx, cy, rx, ry, a, b, lean = 0, dx = 0, dy = 0) => {
-    const n = Math.max(2, Math.round(Math.abs(b - a) / 22)), c = Math.cos((lean * Math.PI) / 180), sn = Math.sin((lean * Math.PI) / 180);
-    return Array.from({ length: n + 1 }, (_, i) => { const f = i / n, t = ((a + (b - a) * f) * Math.PI) / 180, x = rx * Math.cos(t), y = ry * Math.sin(t); return [cx + x * c - y * sn + dx * (f - 0.5), cy + x * sn + y * c + dy * (f - 0.5)]; });
-  };
-  return tall ? [ // phones, upright tablets: the same tangle, winding down the screen (reference 375 x 580, under the caption)
-    [null, [[-70, e], [-18, e - 12], [16, 200], [52, 100]]],
-    ['hot', arc(132, 134, 86, 88, 266, 612, -10, 30, -40)],
-    ['next', [[240, 64], [274, 124], [246, 206], [206, 280]]],
-    ['hot', arc(268, 290, 88, 86, 148, 122, 8, 0, 0)],
-    [null, arc(258, 290, 94, 88, 102, -150, 8, -30, -8)],
-    ['next', [[140, 326], [72, 392]]],
-    ['hot', arc(156, 472, 108, 78, 192, -246, 8, 46, 22)],
-    [null, [[256, 560], [314, 540], [372, 504], [440, 480]]],
-  ] : [ // wide screens (reference 1280 x 800)
-    [null, [[-90, e], [10, e - 14], [100, 486]]],
-    ['hot', arc(332, 562, 196, 152, 258, 602, -12, 76, -84)],
-    ['next', [[446, 392], [510, 494]]],
-    ['hot', arc(690, 342, 190, 216, 116, -248, 14, 140, 44)],
-    ['next', [[838, 536], [912, 448]]],
-    ['hot', arc(980, 566, 212, 152, 258, 614, 8, 92, -56)],
-    [null, [[1150, 420], [1226, 470], [1306, 506], [1400, 516]]],
-  ];
-};
+const FLOW = (e, tall) => (tall ? [ // phones, upright tablets: the same ribbon, winding down the screen (reference 375 x 580, under the caption)
+  [null, [[24, e + 2]]],
+  ['hot', [[92, 262], [158, 214], [178, 144], [146, 82], [88, 66], [40, 100], [40, 160], [84, 200]]],
+  [null, [[146, 196], [206, 146]]],
+  ['next', [[262, 84], [314, 76], [344, 124]]],
+  ['hot', [[340, 204], [306, 276], [240, 306], [180, 282], [176, 232], [222, 208]]],
+  [null, [[288, 226]]],
+  ['next', [[322, 288], [286, 350], [204, 388]]],
+  ['hot', [[128, 430], [112, 488], [160, 528], [236, 510], [278, 454], [254, 402], [198, 408], [180, 468], [216, 526]]],
+  [null, [[286, 548], [364, 536], [440, 512]]],
+] : [ // wide screens (reference 1280 x 800)
+  [null, [[20, e + 8], [130, 628]]],
+  ['hot', [[256, 628], [350, 556], [376, 450], [326, 358], [228, 322], [134, 362], [108, 452], [164, 530]]],
+  [null, [[276, 556], [394, 516], [492, 416]]],
+  ['next', [[592, 296], [704, 232], [806, 284], [856, 410]]],
+  ['hot', [[850, 548], [786, 664], [690, 692], [618, 632], [640, 540], [730, 494]]],
+  ['next', [[856, 482], [990, 466]]],
+  ['hot', [[1100, 420], [1156, 336], [1126, 250], [1038, 224], [968, 282], [970, 388], [1030, 486]]],
+  [null, [[1130, 548], [1240, 566], [1340, 562]]],
+]);
 const MP = { th: 20, fs: 11, pad: 8 }; // phones: the basket's tags (height, DM Mono size, side padding)
 const STORY_END_Y = 0.675; // the height her bowl (BASKET_LINE) begins at
 /* the basket's right side (her reference "basket"): the wall climbs on into one tall loop over its top, then a second
@@ -681,7 +676,7 @@ function initStory() {
   const relRect = (el, scr) => { let x = 0, y = 0, n = el; while (n && n !== scr) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { l: x, t: y, r: x + el.offsetWidth, b: y + el.offsetHeight }; };
   const NS = 'http://www.w3.org/2000/svg';
   let W, H, dpr, u, w, mob, pts = [], colors = [], loops = [], active = -1;
-  let ecl = { x: 0, y: 0, r: 0 }, mark = null, heading = { x: 1, y: 0 }, hulls = [], nibA = [], iFull = 2, lineRc = 0, start = { x: 0, y: 0 }, follow = 0, flowX = 0, flow0 = 0, flow1 = 1, flowP = 0, worldW = 0, cost = [], travel = 0, D = 0;
+  let ecl = { x: 0, y: 0, r: 0 }, mark = null, heading = { x: 1, y: 0 }, hulls = [], nibA = [], iFull = 2, lineRc = 0, start = { x: 0, y: 0 }, follow = 0, flowX = 0, flow0 = 0, flow1 = 1, flowP = 0, flowL0 = 0, flowL1 = 1, flowC0 = 0, worldW = 0, cost = [], travel = 0, D = 0;
 
   // the opening logo, in its own layer above the canvas (its letters flip where they cross the circle)
   const logoLayer = document.createElement('div');
@@ -1103,10 +1098,11 @@ function initStory() {
     // where the camera comes to rest for them: the pen runs on to the right side of the screen, all three in view
     let iE = loops[2].stopAt; while (iE < pts.length - 1 && pts[iE].x < flowX + W * 0.93) iE++; // (the line has run on to the right edge)
     flow0 = X(STOPS[STOPS.length - 1]); flow1 = pts[iE].mx; flowP = flow1 - flowX;
+    { const i0 = pts.findIndex((p) => p.mx >= flow0); flowL0 = pts[i0].len; flowL1 = lerp(flowL0, pts[loops[2].from].len, 0.92); flowC0 = flow0 - follow; } // the camera's ride to them
     // the line's colours: black through the story, then one brand colour per loop, its word included
     { const at = (i) => pts[clamp(i, 0, pts.length - 1)].len, h = u * 0.16, f0 = at(built.fl);
       const n1 = at(built.next[0]), n2 = at(built.next[1]);
-      const col = ramp([[0, C.ink], [f0, C.ink], [f0 + h * 1.6, C.blue], [n1, C.blue], [n1 + h, C.pink], [n2, C.pink], [n2 + h, C.violet], [at(iE), C.violet], [at(iE) + h * 1.6, C.blue]]);
+      const col = ramp([[0, C.ink], [f0, C.ink], [f0 + h * 2.6, C.blue], [n1, C.blue], [n1 + h, C.pink], [n2, C.pink], [n2 + h, C.violet], [at(iE), C.violet], [at(iE) + h * 1.6, C.blue]]);
       colors = pts.map((p) => (p.len < at(iE) + h * 1.6 ? col(p.len) : C.blue)); }
 
     // the capabilities: coloured tags that fall into the basket (see layPills)
@@ -1148,7 +1144,8 @@ function initStory() {
   // at the start the pen may run further right before the camera moves, so the logo stays in view at the
   // first stop; over the first screen the follow point eases back to the line site's 72%
   const followAt = (mx) => (mx > flow0 ? lerp(follow, flowP, smoother(clamp((mx - flow0) / (flow1 - flow0), 0, 1))) : lerp(Math.max(W * 0.9, follow), follow, smoother(clamp((mx - start.x) / (u * 1.4), 0, 1))));
-  const camFor = (head) => { const mx = pts[Math.floor(head)].mx; return clamp(mx - followAt(mx), 0, Math.max(0, worldW - W)); };
+  // (into the three loops it rides by the length drawn, not by how far right the pen is: one even move, no stops in the loops)
+  const camFor = (head) => { const i = Math.floor(head), mx = pts[i].mx; if (mx >= flow0) { const L = lerp(pts[i].len, pts[Math.min(i + 1, pts.length - 1)].len, head - i); return lerp(flowC0, flowX, smoother(clamp((L - flowL0) / (flowL1 - flowL0), 0, 1))); } return clamp(mx - followAt(mx), 0, Math.max(0, worldW - W)); };
 
   function onScroll(instant) {
     if (!pts.length) return;

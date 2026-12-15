@@ -259,8 +259,14 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
 .contact.is-sent .field, .contact.is-sent .send { display: none; }
 .contact.is-sent .contact__done { display: block; }
 
-/* the very bottom: email on the left, the year on the right */
-.footer { position: relative; text-transform: none; padding: 20px var(--edge) 22px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; opacity: .7; }
+/* the very bottom: a black strip, edge to edge — the legal pages in grey, then the email and the year in white */
+.footer { position: relative; text-transform: none; padding: 20px var(--edge) 22px; background: var(--ink); color: #fff; }
+.footer a { color: inherit; text-decoration: none; }
+.footer a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.footer a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 2px; }
+.footer__legal { display: flex; flex-wrap: wrap; gap: 6px 28px; padding-bottom: 14px; color: #a3a3a3; }
+.footer__legal a:hover { color: #fff; }
+.footer__main { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .16); }
 
 /* ---------- grain over everything ---------- */
 .grain {
@@ -289,6 +295,11 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
   .end__box { padding: 22px 22px 24px; }
   .send { margin-top: 14px; }
 }
+@media (max-width: 760px) {
+  .footer { padding-top: 14px; padding-bottom: 14px; }
+  .footer__legal { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 6px 16px; padding-bottom: 10px; }
+  .footer__main { padding-top: 10px; }
+}
 /* tablets and phones: the title above its box */
 @media (max-width: 999px) {
   .scene__inner, .end .scene__inner, .clients .scene__inner { grid-template-columns: minmax(0, 1fr); row-gap: clamp(26px, 4.5vh, 44px); align-content: center; }
@@ -303,6 +314,8 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
   .end__box { padding: 14px 20px 18px; }
   .send { margin-top: 10px; }
   .footer { padding-top: 10px; padding-bottom: 12px; }
+  .footer__legal { padding-bottom: 8px; }
+  .footer__main { padding-top: 8px; }
 }
 
 @keyframes marquee { to { transform: translateX(-50%); } }
@@ -330,3 +343,12 @@ main { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .haze i { animation: none; } }
 .end .fog { display: none; } /* the contact's own haze is now the page's */
 
+/* ---------- the legal pages (accessibility, privacy, terms, cookies): one quiet page each ---------- */
+.legal { display: flex; flex-direction: column; background: var(--wall), var(--paper); }
+.legal__top { padding: 26px var(--edge); }
+.legal__top a { color: var(--ink); display: inline-block; font-size: 22px; line-height: 1; }
+.legal__top a:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 2px; }
+.legal__main { flex: 1; width: 100%; max-width: calc(760px + 2 * var(--edge)); padding: clamp(48px, 10vh, 110px) var(--edge) 80px; }
+.legal__main h1 { margin: 0 0 .7em; font-weight: 700; font-size: clamp(30px, 5vw, 60px); line-height: 1.06; letter-spacing: -0.045em; }
+.legal__main p { margin: 0 0 1.2em; font-size: 16px; line-height: 1.65; }
+.legal__main p a { color: inherit; text-underline-offset: .25em; }
