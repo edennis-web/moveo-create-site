@@ -18,6 +18,7 @@
      aqua → blue → violet → pink → peach. Keep in sync with C in main.js. */
   --aqua: #3ddbd0;
   --blue: #4f6bff;
+  --blue-light: #8296ff;   /* the same blue, on black */
   --violet: #9b6bff;
   --pink: #ff5fa8;
   --peach: #ff9e6e;
@@ -259,13 +260,13 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
 .contact.is-sent .field, .contact.is-sent .send { display: none; }
 .contact.is-sent .contact__done { display: block; }
 
-/* the very bottom: the legal pages in grey on the wall, then a black strip with the email and the year */
-.footer { position: relative; text-transform: none; }
+/* the very bottom: one black strip — the legal pages on the left in grey, the email and the credit on the right */
+.footer { position: relative; text-transform: none; display: flex; align-items: baseline; justify-content: space-between; gap: 10px 40px; padding: 20px var(--edge); background: var(--ink); color: #fff; white-space: nowrap; }
 .footer a { text-decoration: none; transition: color .3s var(--ease); }
-.footer a:hover, .footer a:focus-visible { color: var(--blue); } /* (the site's one hover: to blue, like the buttons) */
+.footer a:hover, .footer a:focus-visible { color: var(--blue-light); } /* (the site's one hover: to blue, a lighter one so it reads on black) */
 .footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
-.footer__legal { display: flex; flex-wrap: wrap; gap: 6px 28px; padding: 14px var(--edge); color: #5a5a5a; }
-.footer__main { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding: 18px var(--edge); background: var(--ink); color: #fff; }
+.footer__legal { display: flex; gap: 6px 28px; color: #a3a3a3; }
+.footer__main { display: flex; gap: 6px 28px; }
 
 /* ---------- grain over everything ---------- */
 .grain {
@@ -295,13 +296,16 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
   .send { margin-top: 14px; }
 }
 @media (max-width: 760px) {
-  .footer__legal { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 6px 16px; padding-top: 10px; padding-bottom: 12px; }
-  .footer__main { padding-top: 14px; padding-bottom: 14px; }
+  .footer { padding-top: 14px; padding-bottom: 14px; }
+  .footer__legal { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 6px 16px; }
 }
 /* tablets and phones: the title above its box */
 @media (max-width: 999px) {
   .scene__inner, .end .scene__inner, .clients .scene__inner { grid-template-columns: minmax(0, 1fr); row-gap: clamp(26px, 4.5vh, 44px); align-content: center; }
   .scene__side { order: -1; }
+  /* the footer in two rows: the legal pages, then the email on the left and the credit on the right */
+  .footer { flex-direction: column; align-items: stretch; }
+  .footer__main { justify-content: space-between; gap: 6px 16px; }
 }
 
 /* short phone screens (an iPhone with Safari's bars): the whole contact, title to footer, fits one screen */
@@ -311,9 +315,10 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
   .field label { top: 17px; }
   .end__box { padding: 14px 20px 18px; }
   .send { margin-top: 10px; }
-  .footer__legal { padding-top: 6px; padding-bottom: 10px; }
-  .footer__main { padding-top: 11px; padding-bottom: 12px; }
+  .footer { padding-top: 12px; padding-bottom: 12px; gap: 9px; }
 }
+
+@media (max-width: 350px) { .footer { font-size: 11px; letter-spacing: .01em; } .footer__legal, .footer__main { column-gap: 10px; } }
 
 @keyframes marquee { to { transform: translateX(-50%); } }
 
