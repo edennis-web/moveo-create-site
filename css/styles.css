@@ -260,13 +260,13 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
 .contact.is-sent .field, .contact.is-sent .send { display: none; }
 .contact.is-sent .contact__done { display: block; }
 
-/* the very bottom: one black strip — the legal pages on the left in grey, the email and the credit on the right */
+/* the very bottom: one black strip — the legal pages on the left in white, the email and the credit on the right in grey */
 .footer { position: relative; text-transform: none; display: flex; align-items: baseline; justify-content: space-between; gap: 10px 40px; padding: 20px var(--edge); background: var(--ink); color: #fff; white-space: nowrap; }
 .footer a { text-decoration: none; transition: color .3s var(--ease); }
 .footer a:hover, .footer a:focus-visible { color: var(--blue-light); } /* (the site's one hover: to blue, a lighter one so it reads on black) */
 .footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
-.footer__legal { display: flex; gap: 6px 28px; color: #a3a3a3; }
-.footer__main { display: flex; gap: 6px 28px; }
+.footer__legal { display: flex; gap: 6px 28px; }
+.footer__main { display: flex; gap: 6px 28px; color: #a3a3a3; }
 
 /* ---------- grain over everything ---------- */
 .grain {
