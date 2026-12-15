@@ -155,7 +155,7 @@ function edgesOf(P, A) {
 }
 /** the stroke as small quads between its two edges (filled together, so loops and crossings stay solid) */
 function quadsOf(P, A) {
-  const { L, R } = edgesOf(P, A), Q = [];
+  const { L, R } = edgesOf(P, A), Q = []; Q.L = L; Q.R = R;
   for (let k = 0; k < P.length - 1; k++) {
     const q = [L[k], L[k + 1], R[k + 1], R[k]];
     let ar = 0; for (let j = 0; j < 4; j++) { const a = q[j], b = q[(j + 1) % 4]; ar += a[0] * b[1] - b[0] * a[1]; }
@@ -300,44 +300,31 @@ const loopK = (cx, cy, ang, h, wd, dir = -1) => {
   const ax = Math.cos(ang), ay = Math.sin(ang), nx = -ay * -dir, ny = ax * -dir;
   return LOOP_K.map(([x, y]) => [cx + ax * x * wd - nx * y * h, cy + ay * x * wd - ny * y * h]);
 };
-/**
- * A cut end: the last (or first) short stretch of a stroke as one ribbon whose end is cut straight across, so the
- * line ends sharp, like a marker lifted off the paper, not in a round blob. Q = [[x, y, a], …] along the stroke.
- */
-function cutEnd(c, Q, cam) {
-  if (Q.length < 2) return;
-  const L = [], R = [];
-  for (let k = 0; k < Q.length; k++) {
-    const p = Q[Math.max(0, k - 1)], q = Q[Math.min(Q.length - 1, k + 1)];
-    let tx = q[0] - p[0], ty = q[1] - p[1]; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
-    const h = tipHalf(Q[k][2], -ty, tx);
-    L.push([Q[k][0] - ty * h - cam, Q[k][1] + tx * h]); R.push([Q[k][0] + ty * h - cam, Q[k][1] - tx * h]);
+/** a smooth (Gaussian) read of a list: sig in points, or one per point */
+function gauss(F, sig) {
+  const n = F.length, out = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    const s = typeof sig === 'number' ? sig : sig[k]; if (s < 0.3) { out[k] = F[k]; continue; }
+    const r = Math.ceil(s * 3), q = 1 / (2 * s * s); let sm = 0, c = 0;
+    for (let j = -r; j <= r; j++) { const g = Math.exp(-j * j * q); sm += F[k + j < 0 ? 0 : k + j >= n ? n - 1 : k + j] * g; c += g; }
+    out[k] = sm / c;
   }
-  c.beginPath();
-  c.moveTo(L[0][0], L[0][1]); for (let k = 1; k < L.length; k++) c.lineTo(L[k][0], L[k][1]);
-  for (let k = R.length - 1; k >= 0; k--) c.lineTo(R[k][0], R[k][1]);
-  c.closePath(); c.fill();
+  return out;
 }
-/**
- * Draw a stroke (points P with half-sizes A) from its start up to `head` (fractional index), with both ends cut.
- * The middle is the swept tip (hulls H, so loops and crossings stay solid); the ends are cut ribbons.
- */
-function drawStroke(c, P, A, H, head, cam, lo = -Infinity, hi = Infinity) {
-  const end = Math.floor(head), f = head - end, n = P.length - 1;
-  if (head <= 0) return;
-  const nx = P[Math.min(end + 1, n)];
-  const hp = [lerp(P[end].x, nx.x, f), lerp(P[end].y, nx.y, f), lerp(A[end], A[Math.min(end + 1, n)], f)];
-  const K = Math.max(3, Math.ceil((A[Math.min(end, n)] * 1.3) / 3)); // points under each cut end: longer than the tip's half size
-  const Q = (i0, i1) => { const o = []; for (let i = i0; i <= i1; i++) o.push([P[i].x, P[i].y, A[i]]); return o; };
-  if (end <= K * 2) { cutEnd(c, Q(0, end).concat(f > 0.01 ? [hp] : []), cam); return; }
-  c.beginPath();
-  for (let k = K; k < end - K; k++) {
-    const a = P[k], b = P[k + 1]; if (Math.max(a.x, b.x) < lo || Math.min(a.x, b.x) > hi) continue;
-    const h = H[k]; c.moveTo(h[0][0] - cam, h[0][1]); for (let j = 1; j < h.length; j++) c.lineTo(h[j][0] - cam, h[j][1]); c.closePath();
+/** add the stroke's quads from point a up to `to` (may lie between two points) to the path: the last one is cut
+ *  straight across exactly there, so the tip moves and turns continuously. One path for body and tip, nothing to flicker */
+function quadsTo(c, P, H, a, to, cam, lo = -Infinity, hi = Infinity) {
+  const n = P.length - 1, end = Math.min(n, Math.floor(to)), f = to - end;
+  for (let k = a; k < end; k++) {
+    const p = P[k], q = P[k + 1]; if (Math.max(p.x, q.x) < lo || Math.min(p.x, q.x) > hi) continue;
+    const h = H[k]; c.moveTo(h[0][0] - cam, h[0][1]); for (let j = 1; j < 4; j++) c.lineTo(h[j][0] - cam, h[j][1]); c.closePath();
   }
-  c.fill();
-  if (P[K].x > lo) cutEnd(c, Q(0, K + 1), cam);
-  cutEnd(c, Q(end - K - 1, end).concat(f > 0.01 ? [hp] : []), cam);
+  if (f > 1e-4 && end < n && end >= a) {
+    const { L, R } = H, l = [lerp(L[end][0], L[end + 1][0], f), lerp(L[end][1], L[end + 1][1], f)], g = [lerp(R[end][0], R[end + 1][0], f), lerp(R[end][1], R[end + 1][1], f)];
+    const q = [L[end], l, g, R[end]]; let ar = 0; for (let j = 0; j < 4; j++) { const u = q[j], v = q[(j + 1) % 4]; ar += u[0] * v[1] - v[0] * u[1]; }
+    if (ar < 0) q.reverse();
+    c.moveTo(q[0][0] - cam, q[0][1]); for (let j = 1; j < 4; j++) c.lineTo(q[j][0] - cam, q[j][1]); c.closePath();
+  }
 }
 const sweep = (x0, y0, x1, y1, a) => hull([[x0 - a, y0 - a], [x0 + a, y0 - a], [x0 + a, y0 + a], [x0 - a, y0 + a], [x1 - a, y1 - a], [x1 + a, y1 - a], [x1 + a, y1 + a], [x1 - a, y1 + a]]);
 /** draw the mark up to `upto` (0–1 of its length). The square is inset by its corner radius, and the whole shape is
@@ -676,7 +663,7 @@ function initStory() {
   const relRect = (el, scr) => { let x = 0, y = 0, n = el; while (n && n !== scr) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { l: x, t: y, r: x + el.offsetWidth, b: y + el.offsetHeight }; };
   const NS = 'http://www.w3.org/2000/svg';
   let W, H, dpr, u, w, mob, pts = [], colors = [], loops = [], active = -1;
-  let ecl = { x: 0, y: 0, r: 0 }, mark = null, heading = { x: 1, y: 0 }, hulls = [], nibA = [], iFull = 2, lineRc = 0, start = { x: 0, y: 0 }, follow = 0, flowX = 0, flow0 = 0, flow1 = 1, flowP = 0, flowL0 = 0, flowL1 = 1, flowC0 = 0, worldW = 0, cost = [], travel = 0, D = 0;
+  let ecl = { x: 0, y: 0, r: 0 }, mark = null, heading = { x: 1, y: 0 }, hulls = [], hullsW = [], camX = null, camYs = null, nibA = [], iFull = 2, lineRc = 0, start = { x: 0, y: 0 }, follow = 0, flowX = 0, flow0 = 0, flow1 = 1, flowP = 0, flowL0 = 0, flowL1 = 1, flowC0 = 0, worldW = 0, cost = [], travel = 0, D = 0;
 
   // the opening logo, in its own layer above the canvas (its letters flip where they cross the circle)
   const logoLayer = document.createElement('div');
@@ -1046,10 +1033,11 @@ function initStory() {
     // (Going right it is the line's normal width, so the words inside fit.)
     { const PHI = (-38 * Math.PI) / 180, LO = 0.42, n = pts.length - 1, fh = LO + (1 - LO) * Math.abs(Math.sin(PHI)), f = new Float32Array(n + 1), r = 3;
       for (let k = 0; k <= n; k++) { const p = pts[Math.max(0, k - r)], q = pts[Math.min(n, k + r)]; f[k] = (LO + (1 - LO) * Math.abs(Math.sin(Math.atan2(q.y - p.y, q.x - p.x) - PHI))) / fh; }
-      const R = Math.max(3, Math.round(Math.min(W, H) * 0.1 / 3)), g = new Float32Array(n + 1), wt = []; for (let j = -R; j <= R; j++) wt.push(Math.exp(-((j / R) ** 2) * 2.5));
+      const R = Math.max(3, Math.round(Math.min(W, H) * 0.1 / 3)), g = new Float32Array(n + 1), wt = []; for (let j = -R; j <= R; j++) wt.push(Math.exp(-((j / R) ** 2) * 4.5));
       for (let k = 0; k <= n; k++) { let sm = 0, c = 0; for (let j = -R; j <= R; j++) { const i = Math.min(n, Math.max(0, k + j)); sm += f[i] * wt[j + R]; c += wt[j + R]; } g[k] = sm / c; }
-      nibA = nibA.map((a, i) => a * Math.max(g[i], pts[i].len < u * 1.25 ? 0.97 : 0)); } // (the opening words always fit)
-    hulls = quadsOf(pts, nibA);
+      nibA = nibA.map((a, i) => a * Math.max(g[i], 0.97 * (1 - smoother(clamp((pts[i].len - u * 1.1) / (u * 0.5), 0, 1))))); } // (the opening words always fit)
+    { const g = gauss(nibA, Math.max(2, Math.min(W, H) * 0.03 / 3)); nibA = Array.from(g); }
+    hulls = quadsOf(pts, nibA); hullsW = quadsOf(pts, nibA.map((a) => a + 2.5)); // (hullsW: a little wider, to paint the colour with)
     iFull = Math.max(2, pts.findIndex((p) => p.len >= u * 0.36)); // from here on the marker is one even width
     // colour: by place along the story, then one colour per screen (changing only off screen), and ink for the end
     const bk = built.basket;
@@ -1064,7 +1052,9 @@ function initStory() {
     built.lp.forEach((r) => { for (let i = r.from; i <= r.to; i++) inLoop[i] = 1; });
     cost = [0];
     const slow = (x, i) => (i > built.hEnd ? 0.45 : i >= built.fl ? 1.2 : x > X(5.9) ? 1.3 : 1);
-    for (let i = 1; i < pts.length; i++) cost.push(cost[i - 1] + (pts[i].len - pts[i - 1].len) * (inLoop[i] ? SCROLL.loop : SCROLL.calm) * slow(pts[i].mx, i));
+    // (the pace eases from one stretch into the next: the pen never suddenly speeds up or slows down)
+    const pace = gauss(pts.map((p, i) => (inLoop[i] ? SCROLL.loop : SCROLL.calm) * slow(p.mx, i)), (u * 0.16) / 3);
+    for (let i = 1; i < pts.length; i++) cost.push(cost[i - 1] + (pts[i].len - pts[i - 1].len) * pace[i]);
     travel = cost[cost.length - 1];
     E = 0;
     section.style.height = `${D + travel + E + H}px`;
@@ -1124,10 +1114,17 @@ function initStory() {
     camKeys = [{ L: pts[iE].len, v: null }, { L: pts[bk.done].len, v: bk.v }, ...(built.lv ? [{ L: pts[built.lDone].len, v: built.lv, follow: true }] : []), { L: pts[built.cDone].len, v: built.c1 },
       { L: pts[pts.length - 1].len, v: { x: built.c2.x, y: built.c2.y + layout.hE - H } }];
 
+    // the camera's whole ride as one smooth track along the line (it used to follow the pen's furthest point, which
+    // stands still in every loop and then runs on). It is exact where the screens rest.
+    camX = null;
+    { const raw = pts.map((p) => camAt(p.len)), hold = camKeys.filter((c) => !c.follow).map((c) => c.L), sm = u * 0.2;
+      const sg = pts.map((p) => Math.min(sm, ...hold.map((L) => Math.abs(p.len - L) / 2.5)) / 3);
+      const gx = gauss(raw.map((c) => c.x), sg), gy = gauss(raw.map((c) => c.y), sg); camYs = gy; camX = gx; }
+
     // captions slide with the line, like a horizontally sticky title: each one comes in from the right as the
     // camera moves, rests in the caption place for all the stops of its scene, then slides out to the left
     const pens = [...(mob ? STOPS_M : STOPS).map((x) => X(x)), ...online.map((o) => X(o.from) + w * 0.9 + o.len + w * 2.2), pts[iE].mx].sort((a, b) => a - b);
-    const camOf = (mx) => clamp(mx - followAt(mx), 0, Math.max(0, worldW - W));
+    const camOf = (mx) => { const i = pts.findIndex((p) => p.mx >= mx); return camX[i < 0 ? pts.length - 1 : i]; };
     const caps = says.filter((c) => !c.cue);
     caps.forEach((c, i) => {
       const next = caps[i + 1] ? caps[i + 1].ax : Infinity;
@@ -1140,7 +1137,7 @@ function initStory() {
   let stops = [], marks = {};
 
   let lastDrawn = ''; // what the canvas shows now: when nothing has moved, the frame skips the redraw (saves phone battery)
-  let T = 0, curL = 0, det = 0, pT = 0, pS = 0, cam = 0, camY = 0, last = performance.now(), visible = true, raf = 0, intro = reduced ? 9 : 0;
+  let T = 0, curL = 0, det = 0, pT = 0, pS = 0, pP = 0, driven = null, pC = { x: 0, y: 0 }, cam = 0, camY = 0, last = performance.now(), visible = true, raf = 0, intro = reduced ? 9 : 0;
   // at the start the pen may run further right before the camera moves, so the logo stays in view at the
   // first stop; over the first screen the follow point eases back to the line site's 72%
   const followAt = (mx) => (mx > flow0 ? lerp(follow, flowP, smoother(clamp((mx - flow0) / (flow1 - flow0), 0, 1))) : lerp(Math.max(W * 0.9, follow), follow, smoother(clamp((mx - start.x) / (u * 1.4), 0, 1))));
@@ -1149,8 +1146,9 @@ function initStory() {
 
   function onScroll(instant) {
     if (!pts.length) return;
-    pT = clamp(-section.getBoundingClientRect().top, 0, D + travel + E);
-    if (instant === true) { pS = pT; place(); const c = camAt(curL); cam = c.x; camY = c.y; }
+    const y = scrollY, exact = driven != null && Math.abs(y - driven) < 1.6 ? driven - y : 0; if (!exact) driven = null;
+    pT = clamp(exact - section.getBoundingClientRect().top, 0, D + travel + E);
+    if (instant === true) { pS = pT; pP = pT; place(); const c = camAt(curL); cam = c.x; camY = c.y; pC = c; }
   }
   // one smoothed scroll position drives both stages, so the circle hands over to the line without a pause
   function place() {
@@ -1172,9 +1170,7 @@ function initStory() {
     if (drawn > 0 && mark.pts) drawMark(ctx, mark, drawn, cam);
     if (head < 0.5) { clip.setAttribute('width', 0); return; }
 
-    const end = Math.floor(head), frac = head - end;
-    const nx = pts[Math.min(end + 1, pts.length - 1)];
-    const hx = lerp(pts[end].x, nx.x, frac), hy = lerp(pts[end].y, nx.y, frac), hp = { x: hx - cam, y: hy };
+    const end = Math.floor(head);
 
     // 1) the line's shape (both ends cut sharp), 2) its colour painted only inside the shape, run by run
     oc.setTransform(1, 0, 0, 1, 0, 0);
@@ -1182,28 +1178,18 @@ function initStory() {
     oc.setTransform(dpr, 0, 0, dpr, 0, -camY * dpr);
     oc.globalCompositeOperation = 'source-over';
     oc.fillStyle = '#000'; oc.strokeStyle = '#000';
-    // the opening ramp (thin → full) as the swept tip; from there on ONE real stroke, the marker's even width, both
-    // ends cut straight across: perfectly smooth, no pieces, nothing to flicker
-    drawStroke(oc, pts, nibA, hulls, head, cam, cam - w * 2, cam + W + w * 2);
+    const x0 = cam - w * 2, x1 = cam + W + w * 2;
+    oc.beginPath(); quadsTo(oc, pts, hulls, 0, head, cam, x0, x1); oc.fill();
 
+    // the colour, a little wider than the stroke and only inside it: every stretch of one colour in one go, each
+    // running a touch into the next, which covers it (so there is never a seam)
     oc.globalCompositeOperation = 'source-atop';
-    oc.lineWidth = w * 1.6 + 4;
-    oc.lineCap = 'round'; oc.lineJoin = 'round';
-    const RUN = 2, y0 = camY - w * 3, y1 = camY + H + w * 3;
-    for (let k = 1; k <= end; k += RUN) {
-      const lst = Math.min(end, k + RUN);
-      const a = pts[k - 1], b = pts[lst];
-      if (Math.max(a.x, b.x) - cam < -w * 2 || Math.min(a.x, b.x) - cam > W + w * 2) continue;
-      if (Math.max(a.y, b.y) < y0 || Math.min(a.y, b.y) > y1) continue;
-      oc.beginPath(); oc.moveTo(a.x - cam, a.y);
-      for (let j = k; j <= lst; j++) oc.lineTo(pts[j].x - cam, pts[j].y);
-      if (lst === end) oc.lineTo(hp.x, hp.y);
-      oc.strokeStyle = colors[Math.min(end, k + (RUN >> 1))];
-      oc.lineWidth = nibA[k] * 2 + 5; // (just the stroke's own width: where it crosses itself, no colour spills over)
-      oc.stroke();
+    for (let k = 0; k <= end;) {
+      let e = k + 1; while (e <= end && colors[e] === colors[k]) e++;
+      oc.fillStyle = colors[k]; oc.beginPath();
+      quadsTo(oc, pts, hullsW, k, Math.min(pts.length - 1, e + 1), cam, x0, x1);
+      oc.fill(); k = e;
     }
-    oc.fillStyle = colors[end];
-    oc.fillRect(hp.x - w, hp.y - w, w * 2, w * 2);
     oc.globalCompositeOperation = 'source-over';
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(off, 0, 0);
@@ -1213,6 +1199,10 @@ function initStory() {
   // where the camera is for an amount of line drawn: sideways with the pen through the story; from the last loop on
   // it moves on the diagonal to each screen and rests there (it gets there a little before the screen is finished)
   const camAt = (L) => {
+    if (camX) { const h = indexAt(pts, L), n = pts.length - 1, i = Math.min(n, Math.floor(h)), f = h - i;
+      // (a cubic B-spline over the track: its speed changes continuously too, also between two points)
+      const b0 = (1 - f) ** 3 / 6, b1 = (3 * f * f * f - 6 * f * f + 4) / 6, b3 = (f * f * f) / 6, b2 = 1 - b0 - b1 - b3, v = (T) => b0 * T[Math.max(0, i - 1)] + b1 * T[i] + b2 * T[Math.min(n, i + 1)] + b3 * T[Math.min(n, i + 2)];
+      return { x: v(camX), y: v(camYs) }; }
     const k0 = camKeys[0];
     if (!k0 || L <= k0.L) return { x: camFor(indexAt(pts, L)), y: 0 };
     let k = 1; while (k < camKeys.length - 1 && L > camKeys[k].L) k++;
@@ -1232,15 +1222,22 @@ function initStory() {
     if (intro < 9) intro += dt * (det > 0 ? 5 : 1); // scrolling early? the hand finishes the scribble quickly first
     if (!reduced) T += dt;
     onScroll(); // read the scroll position every frame too, so the story follows even where scroll events don't reach us
-    const k = reduced ? 1 : 1 - Math.pow(1 - 0.12, dt * 60); // the page itself glides between stops, so follow it closely
-    pS += (pT - pS) * k;
-    if (Math.abs(pT - pS) < 0.05) pS = pT;
+    // the line follows the page a moment later, softly — worked out exactly for the time that passed, so an uneven
+    // frame never shows as a jolt. The camera is read straight from its track: line and camera always move as one.
+    if (reduced || dt <= 0) { if (reduced) pS = pT; } else { const q = 7.7, sl = (pT - pP) / dt; pS = pT - sl / q + (pS - pP + sl / q) * Math.exp(-q * dt); }
+    pP = pT;
+    if (Math.abs(pT - pS) < 0.004) pS = pT;
     place();
     const head = indexAt(pts, curL);
     const ct = camAt(curL);
-    cam += (ct.x - cam) * k; camY += (ct.y - camY) * k;
-    if (Math.abs(ct.x - cam) < 0.05) cam = ct.x;
-    if (Math.abs(ct.y - camY) < 0.05) camY = ct.y;
+    if (reduced) { cam = ct.x; camY = ct.y; } else if (dt > 0) {
+      // (the same exact softness for the camera, so a move to the next screen starts and lands gently)
+      const q = 7.7, e = Math.exp(-q * dt), sx = (ct.x - pC.x) / dt / q, sy = (ct.y - pC.y) / dt / q;
+      cam = ct.x - sx + (cam - pC.x + sx) * e; camY = ct.y - sy + (camY - pC.y + sy) * e;
+    }
+    pC = ct;
+    if (Math.abs(ct.x - cam) < 0.01) cam = ct.x;
+    if (Math.abs(ct.y - camY) < 0.01) camY = ct.y;
     // from the last loop on, the wall's colour stains come in
     const dg = camKeys.length > 1 ? clamp((curL - camKeys[0].L) / ((camKeys[1].L - camKeys[0].L) * 0.6), 0, 1) : 0;
     hazeV = smoother(dg);
@@ -1291,7 +1288,7 @@ function initStory() {
   raf = RAF(frame);
   // how much line is drawn at a page scroll y (the scroll glides take as long as the line they draw)
   const lineAt = (y) => { const rel = y - (section.getBoundingClientRect().top + scrollY) - D; return lenAtCost(clamp(rel, 0, travel)) + (E ? clamp((rel - travel) / E, 0, 1) * W * 0.6 : 0); };
-  return { stops: () => stops, marks: () => marks, lineAt, haze: () => hazeV };
+  return { stops: () => stops, marks: () => marks, lineAt, haze: () => hazeV, drive: (y) => { driven = y; }, at: () => driven ?? scrollY };
 }
 
 /* ------------------------------------------------------------------ small lockups + favicon
@@ -1519,14 +1516,15 @@ function initScroll(story) {
     const late = Math.min(to, scrollY) >= (story.marks().basket ?? 1e9) - 3;
     const flw = Math.abs(to - (story.marks().flow ?? -1e9)) < 3 && to > scrollY; // the three loops: written in one calm go
     const dur = late ? 2900 : flw ? clamp(900 + Math.abs(story.lineAt(to) - story.lineAt(scrollY)) * 0.62, 2600, 4600) : inStory ? clamp(500 + Math.abs(story.lineAt(to) - story.lineAt(scrollY)) * (bkt ? 0.75 : 0.42), 1000, bkt ? 6500 : 3200) : clamp(1300 + Math.abs(to - scrollY) * 0.6, 1700, 2600);
-    anim = { from: scrollY, to, t0: performance.now(), tick: performance.now(), dur };
+    anim = { from: story.at(), to, t0: performance.now(), tick: performance.now(), dur };
     if (run) RAF(step);
   }
   function step(now) {
     if (!anim) return;
     anim.tick = performance.now();
     const t = Math.min(1, (now - anim.t0) / anim.dur);
-    scrollTo(0, anim.from + (anim.to - anim.from) * ease(t));
+    const y = anim.from + (anim.to - anim.from) * ease(t);
+    scrollTo(0, y); story.drive(y);
     if (t < 1) RAF(step);
     else { const to = anim.to, down = anim.to > anim.from; anim = null; if (down) chain(to); }
   }

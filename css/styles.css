@@ -259,14 +259,13 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
 .contact.is-sent .field, .contact.is-sent .send { display: none; }
 .contact.is-sent .contact__done { display: block; }
 
-/* the very bottom: a black strip, edge to edge — the legal pages in grey, then the email and the year in white */
-.footer { position: relative; text-transform: none; padding: 20px var(--edge) 22px; background: var(--ink); color: #fff; }
-.footer a { color: inherit; text-decoration: none; }
-.footer a:hover { text-decoration: underline; text-underline-offset: .3em; }
-.footer a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 2px; }
-.footer__legal { display: flex; flex-wrap: wrap; gap: 6px 28px; padding-bottom: 14px; color: #a3a3a3; }
-.footer__legal a:hover { color: #fff; }
-.footer__main { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .16); }
+/* the very bottom: the legal pages in grey on the wall, then a black strip with the email and the year */
+.footer { position: relative; text-transform: none; }
+.footer a { text-decoration: none; transition: color .3s var(--ease); }
+.footer a:hover, .footer a:focus-visible { color: var(--blue); } /* (the site's one hover: to blue, like the buttons) */
+.footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.footer__legal { display: flex; flex-wrap: wrap; gap: 6px 28px; padding: 14px var(--edge); color: #5a5a5a; }
+.footer__main { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding: 18px var(--edge); background: var(--ink); color: #fff; }
 
 /* ---------- grain over everything ---------- */
 .grain {
@@ -296,9 +295,8 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
   .send { margin-top: 14px; }
 }
 @media (max-width: 760px) {
-  .footer { padding-top: 14px; padding-bottom: 14px; }
-  .footer__legal { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 6px 16px; padding-bottom: 10px; }
-  .footer__main { padding-top: 10px; }
+  .footer__legal { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 6px 16px; padding-top: 10px; padding-bottom: 12px; }
+  .footer__main { padding-top: 14px; padding-bottom: 14px; }
 }
 /* tablets and phones: the title above its box */
 @media (max-width: 999px) {
@@ -313,9 +311,8 @@ body.at-logo .nav__brand { opacity: 0; pointer-events: none; }
   .field label { top: 17px; }
   .end__box { padding: 14px 20px 18px; }
   .send { margin-top: 10px; }
-  .footer { padding-top: 10px; padding-bottom: 12px; }
-  .footer__legal { padding-bottom: 8px; }
-  .footer__main { padding-top: 8px; }
+  .footer__legal { padding-top: 6px; padding-bottom: 10px; }
+  .footer__main { padding-top: 11px; padding-bottom: 12px; }
 }
 
 @keyframes marquee { to { transform: translateX(-50%); } }
