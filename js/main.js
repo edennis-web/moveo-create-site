@@ -662,7 +662,7 @@ function initStory() {
   // a box's place inside its screen (offsets, so the reveal's own movement doesn't count)
   const relRect = (el, scr) => { let x = 0, y = 0, n = el; while (n && n !== scr) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { l: x, t: y, r: x + el.offsetWidth, b: y + el.offsetHeight }; };
   const NS = 'http://www.w3.org/2000/svg';
-  let W, H, dpr, u, w, mob, pts = [], colors = [], loops = [], active = -1;
+  let W, H, dpr, u, w, mob, low, bm, pts = [], colors = [], loops = [], active = -1;
   let ecl = { x: 0, y: 0, r: 0 }, mark = null, heading = { x: 1, y: 0 }, hulls = [], hullsW = [], camX = null, camYs = null, nibA = [], iFull = 2, lineRc = 0, start = { x: 0, y: 0 }, follow = 0, flowX = 0, flow0 = 0, flow1 = 1, flowP = 0, flowL0 = 0, flowL1 = 1, flowC0 = 0, worldW = 0, cost = [], travel = 0, D = 0;
 
   // the opening logo, in its own layer above the canvas (its letters flip where they cross the circle)
@@ -731,7 +731,7 @@ function initStory() {
     }
     // her composition (capabilities-brush.svg), at the same place and size as her bowl (BASKET_LINE) in the line
     const k = bk.kb, [h0x, h0y] = BASKET_LINE[0], ox = bk.A0.x - h0x * k, oy = bk.A0.y - h0y * k;
-    if (mob && bk.packM) {
+    if (bm && bk.packM) {
       const at = new Map(bk.packM.map((m) => [m.i, m]));
       pills.forEach((q, i) => {
         const m = at.get(i), el = q.el;
@@ -797,11 +797,12 @@ function initStory() {
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     off.width = cv.width; off.height = cv.height;
     mob = W < 760;
+    low = W > H && H < 500; bm = mob || low; // (a phone on its side; bm: the basket as on phones, with tags of a readable size)
     u = Math.min(H, W * 1.25); // on portrait phones the world follows the width, so shapes stay round
     const Y0 = (y) => H / 2 + (y - 0.5) * u;
     // the caption place: top left, a little below the nav; its depth is the tallest caption
     const gut = mob ? 20 : Math.max(24, W * 0.045);
-    capTop = Math.round(mob ? Math.max(84, H * 0.14) : Math.max(104, H * 0.19));
+    capTop = Math.round(low ? 62 : mob ? Math.max(84, H * 0.14) : Math.max(104, H * 0.19));
     let capH = 0;
     says.forEach((s) => { if (s.cue || s.center) return; s.el.style.left = `${gut}px`; s.el.style.top = `${capTop}px`; capH = Math.max(capH, s.el.offsetHeight); });
     const lineLimit = capTop + capH + Math.max(26, u * 0.04);   // nothing of the line may rise above this
@@ -849,13 +850,14 @@ function initStory() {
 
     // the line, drawn by the pen: sideways through the story, then (after the last loop) down the diagonal through
     // one screen per group of capabilities, then the buzzwords, and straight down out of the story
-    const mn = Math.min(W, H), navB = mob ? 70 : 88, mg = mob ? 16 : Math.max(28, W * 0.045);
+    const mn = Math.min(W, H), navB = low ? 56 : mob ? 70 : 88, mg = mob ? 16 : Math.max(28, W * 0.045);
     const beta = clamp(Math.atan2(H, W), 0.42, 0.95), Lc = Math.hypot(W, H) * 0.6;
     const aw = W - mg * 2, ah = H - navB - mg;
     // the two screens after the basket: one screen each (the contact may be taller on a small phone); their boxes'
     // places decide where the line writes its flourishes
     const narrow = W < 1000;
     [scrCl, scrEnd].forEach((el) => { el.style.width = `${W}px`; el.style.minHeight = `${H}px`; });
+    fitTitles?.(); // (the titles' size for this width, before their places are read)
     const layout = {
       cS: relRect($('.scene__side', scrCl), scrCl), cB: relRect($('.clients__box', scrCl), scrCl),
       eS: relRect($('.scene__side', scrEnd), scrEnd), eB: relRect($('.end__box', scrEnd), scrEnd),
@@ -864,7 +866,7 @@ function initStory() {
     };
     // the basket's size: her drawing (2000 × 1015) scaled so the bowl and its rims fill the screen
     // (phones: the whole bowl on screen, both walls in from the edges: rim to rim is ~1120 of her units)
-    const kb = mob ? (W - 24 - w) / 1120 : Math.min((H - navB - 24 - w * 1.2 - H * 0.08) / (BK.bot - BK.top), (W * 0.95) / (BK.r - BK.l));
+    const kb = bm ? (W - 24 - w) / 1120 : Math.min((H - navB - 24 - w * 1.2 - H * 0.08) / (BK.bot - BK.top), (W * 0.95) / (BK.r - BK.l));
     // phones: the bowl as deep as the tags need (kx = kb across, ky down), the tags packed bottom row first
     const mobPack = (kx, ky) => {
       const [h0x, h0y] = BASKET_LINE[0], apex = BASKET_LINE.findIndex(([x]) => x >= 703), cut = BASKET_LINE.findIndex(([x]) => x >= 1866);
@@ -897,7 +899,8 @@ function initStory() {
       return out;
     };
     let kyM = kb, packM = null;
-    if (mob) { const kyMax = Math.max(kb, (H - navB - 40) / (947 - 300)); for (let ky = kb; ky <= kyMax + 1e-6; ky += 0.02) { packM = mobPack(kb, ky); kyM = ky; if (packM) break; } if (!packM) { kyM = kyMax; packM = mobPack(kb, kyMax) || []; } }
+    if (low) { kyM = (H - navB - 30) / (947 - 356); packM = mobPack(kb, kyM) || []; }
+    else if (mob) { const kyMax = Math.max(kb, (H - navB - 40) / (947 - 300)); for (let ky = kb; ky <= kyMax + 1e-6; ky += 0.02) { packM = mobPack(kb, ky); kyM = ky; if (packM) break; } if (!packM) { kyM = kyMax; packM = mobPack(kb, kyMax) || []; } }
     const lineFor = () => {
       // every place the line passes through, in order (then ONE smooth curve through them all)
       const D = [[start.x, start.y]], marks = [], s0 = Math.min(W, H);
@@ -911,11 +914,11 @@ function initStory() {
       // the basket: her bowl (every 6th point of BASKET_LINE, enough to follow it exactly), its tall loop and the
       // second loop, at the size her tags are laid out at (see layPills)
       const iA0 = D.length, A0 = { x: D[D.length - 1][0] + u * 0.2, y: Y(STORY_END_Y) }, [h0x, h0y] = BASKET_LINE[0];
-      const toW = ([x, y]) => [A0.x + (x - h0x) * kb, A0.y + (y - h0y) * (mob ? kyM : kb)];
+      const toW = ([x, y]) => [A0.x + (x - h0x) * kb, A0.y + (y - h0y) * (bm ? kyM : kb)];
       const cut = BASKET_LINE.findIndex(([x]) => x >= 1866);
       // (phones: after the deeper bowl the two loops keep their own round shape, at a size that reads on the screen)
-      const kl = mob ? Math.min(0.62, (H - navB) * 0.7 / 640, W * 0.8 / 430) : kb, cW = toW(BASKET_LINE[cut]);
-      const toL = mob ? ([x, y]) => [cW[0] + (x - BASKET_LINE[cut][0]) * kl, cW[1] + (y - BASKET_LINE[cut][1]) * kl] : toW;
+      const kl = bm ? Math.min(0.62, (H - navB) * 0.7 / 640, W * 0.8 / 430) : kb, cW = toW(BASKET_LINE[cut]);
+      const toL = bm ? ([x, y]) => [cW[0] + (x - BASKET_LINE[cut][0]) * kl, cW[1] + (y - BASKET_LINE[cut][1]) * kl] : toW;
       for (let i = 0; i < cut; i += 6) D.push(toW(BASKET_LINE[i]));
       D.push(toW(BASKET_LINE[cut]));
       const iCut = D.length - 1;
@@ -925,12 +928,12 @@ function initStory() {
       BASKET_OUT.forEach((q) => D.push(toL(q)));
       // (phones: where the camera rests while the pen writes the two loops)
       let lv = null;
-      if (mob) { const Q = D.slice(iCut, iDone + 1), xs = Q.map((q) => q[0]), ys = Q.map((q) => q[1]); lv = { x: (Math.min(...xs) + Math.max(...xs)) / 2 - W / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 - (navB + (H - navB) / 2) }; }
+      if (bm) { const Q = D.slice(iCut, iDone + 1), xs = Q.map((q) => q[0]), ys = Q.map((q) => q[1]); lv = { x: (Math.min(...xs) + Math.max(...xs)) / 2 - W / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 - (navB + (H - navB) / 2) }; }
       const Ex = D[D.length - 1], Ep = D[D.length - 2];
-      const bvX = A0.x + ((mob ? 1262 : (BK.l + BK.r) / 2) - h0x) * kb - W / 2; // the whole basket in view (phones: the bowl centred)
-      const kyv = mob ? kyM : kb;
+      const bvX = A0.x + ((bm ? 1262 : (BK.l + BK.r) / 2) - h0x) * kb - W / 2; // the whole basket in view (phones: the bowl centred)
+      const kyv = bm ? kyM : kb;
       let bvY;
-      if (mob) bvY = A0.y + ((356 + 947) / 2 - h0y) * kyv - (navB + (H - navB) / 2); // (phones: the bowl, right rim to bottom, centred below the nav)
+      if (bm) bvY = A0.y + ((356 + 947) / 2 - h0y) * kyv - (navB + (H - navB) / 2); // (phones: the bowl, right rim to bottom, centred below the nav)
       else {
         const tY = A0.y + (BK.top - h0y) * kb - w * 0.7, bY = A0.y + (BK.bot - h0y) * kb + w * 0.7;
         bvY = Math.max(tY - navB - Math.max(0, H - navB - (bY - tY)) * 0.4, bY - H + H * 0.08); // (never near the bottom edge)
@@ -1005,7 +1008,7 @@ function initStory() {
       let bI = hEnd; for (let i = hEnd; i <= idx(iCut); i++) if (P[i].y > P[bI].y) bI = i; // the lowest point of the bowl
       // the basket is done when the line, after its two loops, has run off the right of the screen
       let done = idx(iDone); while (done < P.length - 1 && P[done].x < bvX + W + w * 1.5) done++;
-      if (mob) done = Math.min(P.length - 1, idx(iCut) + 8); // (phones: the basket's stop is the full bowl; the loops are written on the way on, in view)
+      if (bm) done = Math.min(P.length - 1, idx(iCut) + 8); // (phones: the basket's stop is the full bowl; the loops are written on the way on, in view)
       let cDone = idx(iLog); while (cDone < P.length - 1 && P[cDone].y < c2.y + w) cDone++;
       const wall = idx(iCut);
       const bv = { x: bvX, y: bvY };
@@ -1057,7 +1060,9 @@ function initStory() {
     for (let i = 1; i < pts.length; i++) cost.push(cost[i - 1] + (pts[i].len - pts[i - 1].len) * pace[i]);
     travel = cost[cost.length - 1];
     E = 0;
+    // (+ the height of a phone's address bar: with the bar tucked away the last screen can still be reached)
     section.style.height = `${D + travel + E + H}px`;
+    if (window.CSS?.supports?.('height', '1lvh')) section.style.height = `calc(${D + travel + E + H}px + 100lvh - 100svh)`;
     follow = Math.max(W * 0.72, start.x + 2);
 
     // words on the line
@@ -1108,7 +1113,7 @@ function initStory() {
     list.push(top + D + cost[bk.done]);                      // the basket is drawn (and its tags fall in)
     list.push(top + D + cost[built.cDone]);                  // the logos (the line has passed their screen)
     list.sort((a, b) => a - b);
-    stops = list.filter((v, i) => !i || v - list[i - 1] > H * 0.06);
+    stops = list.filter((v, i) => !i || v - list[i - 1] > 4);
     marks = { lastLoop: -1e9, flow: top + D + cost[iE], end: top + D + travel, basket: top + D + cost[bk.done] };
     // the camera: sideways with the pen through the story; from the last loop on it rests on each screen in turn
     camKeys = [{ L: pts[iE].len, v: null }, { L: pts[bk.done].len, v: bk.v }, ...(built.lv ? [{ L: pts[built.lDone].len, v: built.lv, follow: true }] : []), { L: pts[built.cDone].len, v: built.c1 },
@@ -1132,12 +1137,15 @@ function initStory() {
       const m1 = mine.length ? mine[0] : c.ax + W * 0.6;
       c.c1 = camOf(m1); c.c2 = camOf(mine.length ? mine[mine.length - 1] : m1);
     });
+    // the phone was turned (or the window resized) while resting on a stop: stay on that stop
+    if (restW && restW !== innerWidth && rest >= 0) { driven = null; scrollTo(0, stops[Math.min(rest, stops.length - 1)]); }
+    restW = innerWidth;
     onScroll(true);
   }
   let stops = [], marks = {};
 
   let lastDrawn = ''; // what the canvas shows now: when nothing has moved, the frame skips the redraw (saves phone battery)
-  let T = 0, curL = 0, det = 0, pT = 0, pS = 0, pP = 0, driven = null, pC = { x: 0, y: 0 }, cam = 0, camY = 0, last = performance.now(), visible = true, raf = 0, intro = reduced ? 9 : 0;
+  let T = 0, curL = 0, det = 0, pT = 0, pS = 0, pP = 0, driven = null, held = false, rest = -1, restW = 0, pC = { x: 0, y: 0 }, cam = 0, camY = 0, last = performance.now(), visible = true, raf = 0, intro = reduced ? 9 : 0;
   // at the start the pen may run further right before the camera moves, so the logo stays in view at the
   // first stop; over the first screen the follow point eases back to the line site's 72%
   const followAt = (mx) => (mx > flow0 ? lerp(follow, flowP, smoother(clamp((mx - flow0) / (flow1 - flow0), 0, 1))) : lerp(Math.max(W * 0.9, follow), follow, smoother(clamp((mx - start.x) / (u * 1.4), 0, 1))));
@@ -1147,7 +1155,10 @@ function initStory() {
   function onScroll(instant) {
     if (!pts.length) return;
     const y = scrollY, exact = driven != null && Math.abs(y - driven) < 1.6 ? driven - y : 0; if (!exact) driven = null;
-    pT = clamp(exact - section.getBoundingClientRect().top, 0, D + travel + E);
+    // (while the form is being typed in, the browser may scroll to show the field: the contact screen holds still)
+    pT = held ? D + travel + E : clamp(exact - section.getBoundingClientRect().top, 0, D + travel + E);
+    // the stop it rests on, so that turning the phone stays on the same screen (see build)
+    if (innerWidth === restW) rest = held ? stops.length - 1 : stops.findIndex((v) => Math.abs(v - y) < 2);
     if (instant === true) { pS = pT; pP = pT; place(); const c = camAt(curL); cam = c.x; camY = c.y; pC = c; }
   }
   // one smoothed scroll position drives both stages, so the circle hands over to the line without a pause
@@ -1288,7 +1299,7 @@ function initStory() {
   raf = RAF(frame);
   // how much line is drawn at a page scroll y (the scroll glides take as long as the line they draw)
   const lineAt = (y) => { const rel = y - (section.getBoundingClientRect().top + scrollY) - D; return lenAtCost(clamp(rel, 0, travel)) + (E ? clamp((rel - travel) / E, 0, 1) * W * 0.6 : 0); };
-  return { stops: () => stops, marks: () => marks, lineAt, haze: () => hazeV, drive: (y) => { driven = y; }, at: () => driven ?? scrollY };
+  return { stops: () => stops, marks: () => marks, lineAt, haze: () => hazeV, drive: (y) => { driven = y; }, at: () => driven ?? scrollY, atEnd: () => pT >= D + travel + E - 2, hold: (v) => { held = v; } };
 }
 
 /* ------------------------------------------------------------------ small lockups + favicon
@@ -1370,6 +1381,7 @@ function initHaze(story) {
  */
 /* the two titles ("They created with us." and "Let's create together.") are one size: as big as the page allows, and
    never wider than their column (each word on its own line) */
+let fitTitles = null;
 function initSceneLayout() {
   const root = document.documentElement;
   const fit = () => {
@@ -1383,6 +1395,7 @@ function initSceneLayout() {
     const cap = clamp(Math.min(innerWidth * (innerWidth < 760 ? 0.13 : 0.06), innerHeight * (innerWidth < 760 ? 0.072 : 0.1)), 36, 104); // (phones: short screens get a slightly smaller title, so the contact fits)
     root.style.setProperty('--h2', `${Math.floor(Math.min(cap, k)).toFixed(0)}px`);
   };
+  fitTitles = fit;
   fit();
   on(window, 'resize', () => RAF(fit));
   on(window, 'load', fit);
@@ -1470,7 +1483,7 @@ function initEnd() {
       input.closest('.field').classList.toggle('is-error', bad);
       if (bad && !first) first = input;
     }
-    if (first) return first.focus();
+    if (first) return first.focus({ preventScroll: true });
     // TODO(dev): set data-endpoint on the form to POST to the CRM
     if (form.dataset.endpoint) {
       try { await fetch(form.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) }); } catch {}
@@ -1485,7 +1498,7 @@ function initEnd() {
  * contact section. Inside the contact section scrolling is normal. "let's create" glides all the way down.
  */
 function initScroll(story) {
-  const maxY = () => document.documentElement.scrollHeight - innerHeight;
+  const maxY = () => Math.min(document.documentElement.scrollHeight - innerHeight, story.marks().end ?? 1e9);
   // below the story the page scrolls down as usual: the first gesture after the burst glides to the clients,
   // and from there on it is normal scrolling (clients, then contact)
   const clientsY = () => { const c = $('.clients'); return c ? Math.min(maxY(), c.getBoundingClientRect().top + scrollY) : maxY(); };
@@ -1528,10 +1541,22 @@ function initScroll(story) {
     if (t < 1) RAF(step);
     else { const to = anim.to, down = anim.to > anim.from; anim = null; if (down) chain(to); }
   }
+  // typing in the form: the contact screen is held in place (see onScroll), and let go when the field is left
+  const fieldOn = () => { const a = document.activeElement; return a?.matches?.('.contact input, .contact textarea') ? a : null; };
+  let holding = false;
+  const release = () => { if (!holding) return; holding = false; scrollTo(0, maxY()); story.drive(maxY()); story.hold(false); };
+  const leaveForm = () => { fieldOn()?.blur(); release(); };
+  const formEl = $('.contact');
+  if (formEl && !reduced) {
+    on(formEl, 'focusin', () => { if (fieldOn() && story.atEnd()) { holding = true; story.hold(true); } });
+    on(formEl, 'focusout', () => later(() => { if (!fieldOn()) release(); }, 60));
+  }
+  // the on-screen keyboard is up: a finger moves the form about behind it, as on any page
+  const keyboardUp = () => { const v = window.visualViewport; return !!v && !!fieldOn() && v.height * v.scale < innerHeight - 80; };
   function stepTo(down) {
-    cancelAuto();
+    cancelAuto(); leaveForm();
     const y = anim ? anim.to : scrollY, st = stops();
-    const target = down ? st.find((v) => v > y + 8) : [...st].reverse().find((v) => v < y - 8);
+    const target = down ? st.find((v) => v > y + 3) : [...st].reverse().find((v) => v < y - 3);
     if (target == null) { if (!down) go(0); return; }
     go(target);
   }
@@ -1565,7 +1590,7 @@ function initScroll(story) {
     addEventListener('touchmove', (e) => {
       if (ty == null) return;
       const dy = ty - e.touches[0].clientY, down = dy > 0;
-      if (e.target.closest?.('input, textarea')) { ty = null; return; } // typing in the form: the finger is the form's
+      if (keyboardUp() || (fieldOn() && e.target === fieldOn())) { ty = null; return; } // typing in the form: the finger is the form's
       e.preventDefault();
       if (!moved && Math.abs(dy) > 24) { moved = true; stepTo(down); }
     }, { passive: false });
@@ -1592,7 +1617,7 @@ function initScroll(story) {
   document.body.appendChild(keep(veil));
   let veiling = false;
   const veilTo = (toEnd) => {
-    cancelAuto();
+    cancelAuto(); leaveForm();
     const y = () => (toEnd ? maxY() : 0);
     if (reduced) { anim = null; scrollTo(0, y()); return; }
     if (veiling) return; veiling = true;
