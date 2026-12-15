@@ -75,7 +75,7 @@ em { font-style: normal; }
    Unbounded: cap height .75em, so the circle is 1.31em (1.75 × cap). */
 .lk { position: relative; display: inline-flex; align-items: flex-start; gap: .178em; line-height: 1; white-space: nowrap; } /* her final logo's own spacing */
 .lk .moveo, .lk .wordmark, .lk .cr { display: block; font-size: 1em; }
-.lk svg { display: block; }
+.lk svg { display: block; overflow: visible; } /* (the outlines are cropped to the ink: at small sizes their soft edges need the room) */
 .lk .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lk--stack { flex-direction: column; align-items: flex-start; gap: .1546em; } /* as her stacked logo (logo/moveo-create-stacked-*.svg): moveo as wide as create, 160 units between them */
 .lk--stack .moveo svg { margin-top: -.1325em; } /* (moveo has no ascenders: no empty band above it) */

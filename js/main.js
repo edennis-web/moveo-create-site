@@ -455,7 +455,7 @@ const SAYS = [
   { x: 3.6, html: '<span class="l1">Sales that need</span><span class="l2"><em>a push.</em></span>' },
   { x: 5.2, html: '<span class="l1">A brand nobody</span><span class="l2">scrolls past… <em>yet.</em></span>' },
   // and what we bring: it stays up through the three loops (the thinking · the craft · the doing) until the burst
-  { x: 7.75, html: '<span class="l1">We make it</span><span class="l2"><em>all flow.</em></span>' },
+  { x: 7.3, html: '<span class="l1">We make it</span><span class="l2"><em>all flow.</em></span>' },
 ];
 
 /**
@@ -468,7 +468,7 @@ const SAYS = [
 const CAPS = [
   { c: C.violet, tx: '#fff', words: ['brand strategy', 'positioning', 'naming', 'messaging', 'branding', 'visual identity', 'logo design', 'tone of voice', 'brand books', 'storytelling', 'packaging', 'print', 'pitch decks', 'presentations', 'investor decks'] },
   { c: C.pink, tx: '#fff', words: ['product strategy', 'discovery', 'research', 'user interviews', 'workshops', 'UX', 'UI', 'product design', 'user flows', 'wireframes', 'prototyping', 'MVPs', 'design systems', 'usability testing', 'accessibility', 'web design', 'web development', 'landing pages', 'e-commerce', 'apps', 'SaaS', 'dashboards', 'no-code', 'CMS', 'vibe coding'] },
-  { c: C.blue, tx: '#fff', words: ['go-to-market', 'launches', 'campaigns', 'performance marketing', 'paid social', 'PPC', 'SEO', 'content strategy', 'content', 'copywriting', 'social media', 'community', 'influencers', 'email marketing', 'newsletters', 'CRM', 'lead generation', 'funnels', 'CRO', 'A/B testing', 'analytics', 'data', 'growth', 'retention', 'sales enablement', 'events'] },
+  { c: C.blue, tx: '#fff', words: ['go-to-market', 'launches', 'campaigns', 'performance marketing', 'paid social', 'PPC', 'content strategy', 'content', 'copywriting', 'social media', 'community', 'influencers', 'email marketing', 'newsletters', 'CRM', 'lead generation', 'funnels', 'CRO', 'A/B testing', 'analytics', 'data', 'growth', 'retention', 'sales enablement', 'events'] },
   { c: C.peach, tx: C.ink, words: ['AI strategy', 'AI agents', 'AI workflows', 'custom GPTs', 'chatbots', 'prompt design', 'AI content', 'AI video', 'AI images', 'voice AI', 'personalization at scale', 'automations', 'integrations', 'marketing automation', 'video', 'motion', 'animation', '3D', 'illustration', 'photography', 'sound'] },
 ];
 /* one scribble per screen, each a different gesture (the pen starts and ends each one going down the diagonal) */
@@ -496,7 +496,7 @@ const XTRA_FOR = [[0, 2, 3], [3, 1, 0], [2, 0, 1], [1, 3, 2]]; // which crossing
 const BUZZ = 'all the other buzzwords';
 /* the tags that fall into the basket (the last one lands last, on top) */
 const PILLS = ['tone of voice', 'custom GPTs', 'storytelling', 'MVPs', 'AI strategy', 'design systems', 'apps', 'lead generation', 'content', 'pitch decks',
-  'brand books', 'e-commerce', 'AI agents', 'social media', 'product strategy', 'AI workflows', 'CRO', 'UX / UI', 'positioning', 'SEO', 'CRM',
+  'brand books', 'e-commerce', 'AI agents', 'social media', 'product strategy', 'AI workflows', 'CRO', 'UX / UI', 'positioning', 'CRM',
   'analytics', 'automations', 'go-to-market', 'influencers', 'chatbots', 'naming', 'logo design', 'visual identity', 'paid media', 'product design',
   'vibe coding', 'packaging', 'prototyping', 'web development', 'brand strategy', 'and all the other buzzwords'];
 /* the basket, as she composed it (capabilities-brush.svg, 2000 × 1015): [centre x, centre y, angle, width, colour, tag],
@@ -520,7 +520,6 @@ const BASKET = [
   [1546.1, 683.9, 33.96, 183.6, '#ff9e6e', 'e-commerce'],
   [1177.5, 610.9, -56.25, 147.2, '#ff5fa8', 'analytics'],
   [1040.6, 736.8, -86.72, 94.2, '#ff9e6e', 'CRM'],
-  [1093.9, 674.8, -80.24, 86.4, '#9b6bff', 'SEO'],
   [995.4, 665.0, 1.55, 149.8, '#4f6bff', 'AI agents'],
   [1395.2, 575.8, 37.38, 191.3, '#4f6bff', 'AI workflows'],
   [1090.2, 582.8, -25.70, 190.3, '#3ddbd0', 'automations'],
@@ -607,19 +606,43 @@ const STORY = (b) => {
     ['loop', [[4.22, 0.77], [4.28, 0.68], [4.3, 0.59], [4.33, 0.5], [4.42, 0.43], [4.56, 0.43], [4.7, 0.54], [4.84, 0.675], [4.95, 0.712], [5.08, 0.715]]], // sales that need a push: a steep S, a round top, a soft V
     [null, [[5.32, 0.705], [5.58, 0.67], [5.8, 0.6], [5.97, 0.49], [6.1, 0.4], [6.22, 0.365], [6.34, 0.43], [6.45, 0.58], [6.56, 0.7]]], // a brand: a tall rise and fall …
     ['loop', ell2(6.85, 0.73, 0.3, 0.3)],                                         // … sweeping into a small round loop
-    [null, [[7.42, 0.728], [7.75, 0.724]]],                              // we make it all flow
-    // the three, one screen each and each its own gesture (like one hand writing on): a big round loop, a swing up
-    // into a drop that hangs below the line, then a long fall and a tall slim loop
-    ['hot', ell2(8.32, 0.71, 0.42, 0.31)],                                                     // the thinking: big and round
-    [null, [[8.95, 0.7], [9.25, 0.62], [9.45, 0.545]]],                                       // … a swing up …
-    ['hot', ell2(9.82, 0.51, 0.32, 0.24, true)],                                               // the craft: a drop below the line
-    [null, [[10.4, 0.545], [10.7, 0.62], [10.9, 0.67]]],                                       // … a long easy fall …
-    ['hot', ell2(11.3, 0.69, 0.26, 0.3)],                                                       // the doing: tall and slim
-    [null, [[11.75, 0.675]]],
+  ];
+};
+/**
+ * "We make it all flow.": the three loops as ONE tangled gesture on one screen (the thinking hangs, the craft swings
+ * up through it, the doing hangs again), each crossing the one before it. In px of a reference screen, then fitted to
+ * the real one. e = the height the line comes in at. 'hot' ends where its word begins, on the line itself;
+ * 'next' is where the line turns into the next colour.
+ */
+const FLOW_X = 7.2; // where this screen's left edge is (x in u)
+const FLOW = (e, tall) => {
+  // part of a leaning ellipse from angle a to b (0 right, 90 down: rising = clockwise), its centre sliding on by
+  // (dx, dy), so the stroke crosses itself openly, like a hand's
+  const arc = (cx, cy, rx, ry, a, b, lean = 0, dx = 0, dy = 0) => {
+    const n = Math.max(2, Math.round(Math.abs(b - a) / 22)), c = Math.cos((lean * Math.PI) / 180), sn = Math.sin((lean * Math.PI) / 180);
+    return Array.from({ length: n + 1 }, (_, i) => { const f = i / n, t = ((a + (b - a) * f) * Math.PI) / 180, x = rx * Math.cos(t), y = ry * Math.sin(t); return [cx + x * c - y * sn + dx * (f - 0.5), cy + x * sn + y * c + dy * (f - 0.5)]; });
+  };
+  return tall ? [ // phones, upright tablets: the same tangle, winding down the screen (reference 375 x 580, under the caption)
+    [null, [[-70, e], [-18, e - 12], [16, 200], [52, 100]]],
+    ['hot', arc(132, 134, 86, 88, 266, 612, -10, 30, -40)],
+    ['next', [[240, 64], [274, 124], [246, 206], [206, 280]]],
+    ['hot', arc(268, 290, 88, 86, 148, 122, 8, 0, 0)],
+    [null, arc(258, 290, 94, 88, 102, -150, 8, -30, -8)],
+    ['next', [[140, 326], [72, 392]]],
+    ['hot', arc(156, 472, 108, 78, 192, -246, 8, 46, 22)],
+    [null, [[256, 560], [314, 540], [372, 504], [440, 480]]],
+  ] : [ // wide screens (reference 1280 x 800)
+    [null, [[-90, e], [10, e - 14], [100, 486]]],
+    ['hot', arc(332, 562, 196, 152, 258, 602, -12, 76, -84)],
+    ['next', [[446, 392], [510, 494]]],
+    ['hot', arc(690, 342, 190, 216, 116, -248, 14, 140, 44)],
+    ['next', [[838, 536], [912, 448]]],
+    ['hot', arc(980, 566, 212, 152, 258, 614, 8, 92, -56)],
+    [null, [[1150, 420], [1226, 470], [1306, 506], [1400, 516]]],
   ];
 };
 const MP = { th: 20, fs: 11, pad: 8 }; // phones: the basket's tags (height, DM Mono size, side padding)
-const STORY_END = [11.9, 0.675]; // where her bowl (BASKET_LINE) begins
+const STORY_END_Y = 0.675; // the height her bowl (BASKET_LINE) begins at
 /* the basket's right side (her reference "basket"): the wall climbs on into one tall loop over its top, then a second
    loop below, and the line goes on sideways — in her drawing's units, like BASKET_LINE */
 const BASKET_LOOPS = [
@@ -641,11 +664,6 @@ const LOOPS = [
   { c: C.violet, text: 'the doing' },
 ];
 
-/** Colour along the line, by x (u from the start): black until "We make it all flow.", then the brand colours. */
-const COLOR = [
-  [0, C.ink], [7.7, C.ink], [8.08, C.blue], [9.2, C.blue], [9.45, C.pink], [10.55, C.pink], [10.85, C.violet], [11.65, C.violet], [11.85, C.blue],
-];
-
 /* ------------------------------------------------------------------ story */
 
 function initStory() {
@@ -663,7 +681,7 @@ function initStory() {
   const relRect = (el, scr) => { let x = 0, y = 0, n = el; while (n && n !== scr) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { l: x, t: y, r: x + el.offsetWidth, b: y + el.offsetHeight }; };
   const NS = 'http://www.w3.org/2000/svg';
   let W, H, dpr, u, w, mob, pts = [], colors = [], loops = [], active = -1;
-  let ecl = { x: 0, y: 0, r: 0 }, mark = null, heading = { x: 1, y: 0 }, hulls = [], nibA = [], iFull = 2, lineRc = 0, start = { x: 0, y: 0 }, follow = 0, worldW = 0, cost = [], travel = 0, D = 0;
+  let ecl = { x: 0, y: 0, r: 0 }, mark = null, heading = { x: 1, y: 0 }, hulls = [], nibA = [], iFull = 2, lineRc = 0, start = { x: 0, y: 0 }, follow = 0, flowX = 0, flow0 = 0, flow1 = 1, flowP = 0, worldW = 0, cost = [], travel = 0, D = 0;
 
   // the opening logo, in its own layer above the canvas (its letters flip where they cross the circle)
   const logoLayer = document.createElement('div');
@@ -904,9 +922,13 @@ function initStory() {
       const put = (q, kind) => { const a = D.length; q.forEach((p) => D.push(p)); if (kind) marks.push({ a, b: D.length - 1, kind }); };
       const b0 = (start.y - Y(0.5)) / u + 0.5;
       STORY(b0).forEach(([kind, q]) => put(q.map(([x, y]) => [X(x), Y(y)]), kind));
+      // the three loops, all on one screen: its left edge at flowX
+      const iF = D.length, tall = W < H, fy0 = tall ? lineLimit : 0, fsx = W / (tall ? 375 : 1280), fsy = tall ? (H - lineLimit - 24) / 580 : H / 800;
+      flowX = X(FLOW_X);
+      FLOW((Y(0.726) - fy0) / fsy, tall).forEach(([kind, q]) => put(q.map(([x, y]) => [flowX + x * fsx, fy0 + y * fsy]), kind));
       // the basket: her bowl (every 6th point of BASKET_LINE, enough to follow it exactly), its tall loop and the
       // second loop, at the size her tags are laid out at (see layPills)
-      const iA0 = D.length, A0 = { x: X(STORY_END[0]), y: Y(STORY_END[1]) }, [h0x, h0y] = BASKET_LINE[0];
+      const iA0 = D.length, A0 = { x: D[D.length - 1][0] + u * 0.2, y: Y(STORY_END_Y) }, [h0x, h0y] = BASKET_LINE[0];
       const toW = ([x, y]) => [A0.x + (x - h0x) * kb, A0.y + (y - h0y) * (mob ? kyM : kb)];
       const cut = BASKET_LINE.findIndex(([x]) => x >= 1866);
       // (phones: after the deeper bowl the two loops keep their own round shape, at a size that reads on the screen)
@@ -995,8 +1017,8 @@ function initStory() {
       // ONE smooth stroke through all of it, a point every 3px; idx(i) = the point where it passes D[i]
       const P = smoothPath(D, w, 3, Math.max(12, Math.min(W, H) * 0.016));
       const idx = (i) => { let lo = 0, hi = P.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (P[m].u < i - 1e-6) lo = m + 1; else hi = m; } return lo; };
-      const lp = [], hot = [];
-      marks.forEach((m) => { const r = { from: idx(m.a), to: idx(m.b) }; lp.push(r); if (m.kind === 'hot') hot.push(r); });
+      const lp = [], hot = [], next = [];
+      marks.forEach((m) => { const r = { from: idx(m.a), to: idx(m.b) }; lp.push(r); if (m.kind === 'hot') hot.push(r); if (m.kind === 'next') next.push(r.from); });
       const hEnd = idx(iA0);
       let bI = hEnd; for (let i = hEnd; i <= idx(iCut); i++) if (P[i].y > P[bI].y) bI = i; // the lowest point of the bowl
       // the basket is done when the line, after its two loops, has run off the right of the screen
@@ -1005,13 +1027,13 @@ function initStory() {
       let cDone = idx(iLog); while (cDone < P.length - 1 && P[cDone].y < c2.y + w) cDone++;
       const wall = idx(iCut);
       const bv = { x: bvX, y: bvY };
-      return { pts: P, lp, hot, hEnd, basket: { l: hEnd, b: bI, r: done, done, wall, A0, kb, kyM, packM, v: bv, vc: bv.x + W / 2 }, c1, c2, cDone, lv, lDone: idx(iDone) };
+      return { pts: P, lp, hot, next, hEnd, fl: idx(iF), basket: { l: hEnd, b: bI, r: done, done, wall, A0, kb, kyM, packM, v: bv, vc: bv.x + W / 2 }, c1, c2, cDone, lv, lDone: idx(iDone) };
     };
     let built = lineFor();
     // keep the story's line below the caption place: if any part rises into it, lower the story (start stays put)
     {
       let lo = Infinity, hi = -Infinity;
-      for (let i = 0; i <= built.hEnd; i++) { const p = built.pts[i]; if (p.x > start.x + u * 0.3) { lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); } }
+      for (let i = 0; i < built.fl; i++) { const p = built.pts[i]; if (p.x > start.x + u * 0.3) { lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); } }
       shift = clamp(lineLimit + w / 2 - lo, 0, Math.max(0, H - 14 - w / 2 - hi));
       if (shift > 0.5) built = lineFor();
     }
@@ -1035,9 +1057,7 @@ function initStory() {
     hulls = quadsOf(pts, nibA);
     iFull = Math.max(2, pts.findIndex((p) => p.len >= u * 0.36)); // from here on the marker is one even width
     // colour: by place along the story, then one colour per screen (changing only off screen), and ink for the end
-    const col = ramp(COLOR.map(([x, c]) => [X(x), c]));
     const bk = built.basket;
-    colors = pts.map((p, i) => (i <= built.hEnd && p.mx < X(11.85) ? col(p.mx) : C.blue));
     worldW = Math.max(...pts.map((p) => p.x)) + W;
     track.style.width = `${worldW}px`;
     words.setAttribute('width', worldW); words.setAttribute('height', worldH); words.style.height = `${worldH}px`;
@@ -1048,7 +1068,7 @@ function initStory() {
     const inLoop = new Uint8Array(pts.length);
     built.lp.forEach((r) => { for (let i = r.from; i <= r.to; i++) inLoop[i] = 1; });
     cost = [0];
-    const slow = (x, i) => (i > built.hEnd ? 0.45 : x > X(11.75) ? 1.25 : x > X(7.9) ? 1.5 : x > X(5.9) ? 1.3 : 1);
+    const slow = (x, i) => (i > built.hEnd ? 0.45 : i >= built.fl ? 1.2 : x > X(5.9) ? 1.3 : 1);
     for (let i = 1; i < pts.length; i++) cost.push(cost[i - 1] + (pts[i].len - pts[i - 1].len) * (inLoop[i] ? SCROLL.loop : SCROLL.calm) * slow(pts[i].mx, i));
     travel = cost[cost.length - 1];
     E = 0;
@@ -1080,6 +1100,15 @@ function initStory() {
       return { ...l, from: r.from, end: r.to, stopAt };
     });
 
+    // where the camera comes to rest for them: the pen runs on to the right side of the screen, all three in view
+    let iE = loops[2].stopAt; while (iE < pts.length - 1 && pts[iE].x < flowX + W * 0.93) iE++; // (the line has run on to the right edge)
+    flow0 = X(STOPS[STOPS.length - 1]); flow1 = pts[iE].mx; flowP = flow1 - flowX;
+    // the line's colours: black through the story, then one brand colour per loop, its word included
+    { const at = (i) => pts[clamp(i, 0, pts.length - 1)].len, h = u * 0.16, f0 = at(built.fl);
+      const n1 = at(built.next[0]), n2 = at(built.next[1]);
+      const col = ramp([[0, C.ink], [f0, C.ink], [f0 + h * 1.6, C.blue], [n1, C.blue], [n1 + h, C.pink], [n2, C.pink], [n2 + h, C.violet], [at(iE), C.violet], [at(iE) + h * 1.6, C.blue]]);
+      colors = pts.map((p) => (p.len < at(iE) + h * 1.6 ? col(p.len) : C.blue)); }
+
     // the capabilities: coloured tags that fall into the basket (see layPills)
     layPills(bk);
 
@@ -1089,19 +1118,19 @@ function initStory() {
     const top = section.getBoundingClientRect().top + scrollY;
     const at = (mx) => { const i = pts.findIndex((p) => p.mx >= mx); return top + D + cost[i < 0 ? cost.length - 1 : i]; };
     const list = [top, top + D + travel, ...(mob ? STOPS_M : STOPS).map((x) => at(X(x))), ...online.map((o) => at(X(o.from) + w * 0.9 + o.len + w * 2.2))];
-    list.push(...loops.map((l) => top + D + cost[l.stopAt])); // each loop has closed and its word is written
+    list.push(top + D + cost[iE]); // the three loops, one gesture: drawn and their words written
     list.push(top + D + cost[bk.done]);                      // the basket is drawn (and its tags fall in)
     list.push(top + D + cost[built.cDone]);                  // the logos (the line has passed their screen)
     list.sort((a, b) => a - b);
     stops = list.filter((v, i) => !i || v - list[i - 1] > H * 0.06);
-    marks = { lastLoop: -1e9, end: top + D + travel, basket: top + D + cost[bk.done] };
+    marks = { lastLoop: -1e9, flow: top + D + cost[iE], end: top + D + travel, basket: top + D + cost[bk.done] };
     // the camera: sideways with the pen through the story; from the last loop on it rests on each screen in turn
-    camKeys = [{ L: pts[loops[2].stopAt].len, v: null }, { L: pts[bk.done].len, v: bk.v }, ...(built.lv ? [{ L: pts[built.lDone].len, v: built.lv, follow: true }] : []), { L: pts[built.cDone].len, v: built.c1 },
+    camKeys = [{ L: pts[iE].len, v: null }, { L: pts[bk.done].len, v: bk.v }, ...(built.lv ? [{ L: pts[built.lDone].len, v: built.lv, follow: true }] : []), { L: pts[built.cDone].len, v: built.c1 },
       { L: pts[pts.length - 1].len, v: { x: built.c2.x, y: built.c2.y + layout.hE - H } }];
 
     // captions slide with the line, like a horizontally sticky title: each one comes in from the right as the
     // camera moves, rests in the caption place for all the stops of its scene, then slides out to the left
-    const pens = [...(mob ? STOPS_M : STOPS).map((x) => X(x)), ...online.map((o) => X(o.from) + w * 0.9 + o.len + w * 2.2), ...loops.map((l) => pts[l.stopAt].mx)].sort((a, b) => a - b);
+    const pens = [...(mob ? STOPS_M : STOPS).map((x) => X(x)), ...online.map((o) => X(o.from) + w * 0.9 + o.len + w * 2.2), pts[iE].mx].sort((a, b) => a - b);
     const camOf = (mx) => clamp(mx - followAt(mx), 0, Math.max(0, worldW - W));
     const caps = says.filter((c) => !c.cue);
     caps.forEach((c, i) => {
@@ -1118,7 +1147,7 @@ function initStory() {
   let T = 0, curL = 0, det = 0, pT = 0, pS = 0, cam = 0, camY = 0, last = performance.now(), visible = true, raf = 0, intro = reduced ? 9 : 0;
   // at the start the pen may run further right before the camera moves, so the logo stays in view at the
   // first stop; over the first screen the follow point eases back to the line site's 72%
-  const followAt = (mx) => lerp(Math.max(W * 0.9, follow), follow, smoother(clamp((mx - start.x) / (u * 1.4), 0, 1)));
+  const followAt = (mx) => (mx > flow0 ? lerp(follow, flowP, smoother(clamp((mx - flow0) / (flow1 - flow0), 0, 1))) : lerp(Math.max(W * 0.9, follow), follow, smoother(clamp((mx - start.x) / (u * 1.4), 0, 1))));
   const camFor = (head) => { const mx = pts[Math.floor(head)].mx; return clamp(mx - followAt(mx), 0, Math.max(0, worldW - W)); };
 
   function onScroll(instant) {
@@ -1173,6 +1202,7 @@ function initStory() {
       for (let j = k; j <= lst; j++) oc.lineTo(pts[j].x - cam, pts[j].y);
       if (lst === end) oc.lineTo(hp.x, hp.y);
       oc.strokeStyle = colors[Math.min(end, k + (RUN >> 1))];
+      oc.lineWidth = nibA[k] * 2 + 5; // (just the stroke's own width: where it crosses itself, no colour spills over)
       oc.stroke();
     }
     oc.fillStyle = colors[end];
@@ -1490,7 +1520,8 @@ function initScroll(story) {
     // after the basket (to the logos, then to the contact) the line scribbles across a whole screen: slow enough to
     // watch it being drawn, the same pace both times
     const late = Math.min(to, scrollY) >= (story.marks().basket ?? 1e9) - 3;
-    const dur = late ? 2900 : inStory ? clamp(500 + Math.abs(story.lineAt(to) - story.lineAt(scrollY)) * (bkt ? 0.75 : 0.42), 1000, bkt ? 6500 : 3200) : clamp(1300 + Math.abs(to - scrollY) * 0.6, 1700, 2600);
+    const flw = Math.abs(to - (story.marks().flow ?? -1e9)) < 3 && to > scrollY; // the three loops: written in one calm go
+    const dur = late ? 2900 : flw ? clamp(900 + Math.abs(story.lineAt(to) - story.lineAt(scrollY)) * 0.62, 2600, 4600) : inStory ? clamp(500 + Math.abs(story.lineAt(to) - story.lineAt(scrollY)) * (bkt ? 0.75 : 0.42), 1000, bkt ? 6500 : 3200) : clamp(1300 + Math.abs(to - scrollY) * 0.6, 1700, 2600);
     anim = { from: scrollY, to, t0: performance.now(), tick: performance.now(), dur };
     if (run) RAF(step);
   }
